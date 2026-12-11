@@ -30,7 +30,7 @@ async function autoSeed() {
     if (settingCount === 0) {
       const defaultSettings = [
         { key: 'COMPANY_NAME', category: 'GENERAL', label: 'Company Name', value: 'Deck Estimator Pro', valueType: 'STRING', isPublic: true },
-        { key: 'CONTACT_EMAIL', category: 'GENERAL', label: 'Contact Email', value: 'support@deckestimator.com', valueType: 'STRING', isPublic: true },
+        { key: 'CONTACT_EMAIL', category: 'GENERAL', label: 'Contact Email', value: 'support@deckestimatorplus.com', valueType: 'STRING', isPublic: true },
         { key: 'COMMISSION_RATE', category: 'FINANCIAL', label: 'Platform Commission Rate (%)', value: '10', valueType: 'NUMBER', isPublic: true },
       ];
       for (const s of defaultSettings) {

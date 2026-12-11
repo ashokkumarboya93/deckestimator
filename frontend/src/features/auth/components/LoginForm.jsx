@@ -8,7 +8,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { getErrorMessage } from '../../../api/apiErrors';
 import mainLogo from '../../../assets/images/Main_Logo_v2.png';
-import { authApi } from '../api/authApi';
+import { DEFAULT_CONTACT_CHANNELS } from '../../../utils/contactChannels';
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -25,17 +25,8 @@ export function LoginForm() {
   const [error, setError] = useState(null);
   const [loginSuccess, setLoginSuccess] = useState(null);
 
-  // Password Recovery Modal State
+  // Password Recovery Notice Modal State
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotStep, setForgotStep] = useState(1);
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [resetToken, setResetToken] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [forgotSubmitting, setForgotSubmitting] = useState(false);
-  const [forgotError, setForgotError] = useState(null);
-  const [forgotSuccess, setForgotSuccess] = useState(null);
-  const [showNewPassword, setShowNewPassword] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -112,74 +103,6 @@ export function LoginForm() {
       }
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleRequestReset = async (e) => {
-    e.preventDefault();
-    setForgotError(null);
-    setForgotSuccess(null);
-    const email = forgotEmail.trim().toLowerCase();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setForgotError('Please enter a valid email address.');
-      return;
-    }
-    setForgotSubmitting(true);
-    try {
-      const res = await authApi.forgotPassword(email);
-      setForgotSuccess(res?.message || 'Password reset token generated.');
-      if (res?.data?.resetToken) {
-        setResetToken(res.data.resetToken);
-      }
-      setForgotStep(2);
-    } catch (err) {
-      setForgotError(getErrorMessage(err) || 'Failed to request password reset.');
-    } finally {
-      setForgotSubmitting(false);
-    }
-  };
-
-  const handleConfirmReset = async (e) => {
-    e.preventDefault();
-    setForgotError(null);
-    if (!resetToken.trim()) {
-      setForgotError('Reset token is required.');
-      return;
-    }
-    if (newPassword.length < 8) {
-      setForgotError('Password must be at least 8 characters.');
-      return;
-    }
-    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])/.test(newPassword)) {
-      setForgotError('Password must include uppercase, lowercase, number, and special character.');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setForgotError('Passwords do not match.');
-      return;
-    }
-    setForgotSubmitting(true);
-    try {
-      const res = await authApi.resetPassword({
-        token: resetToken.trim(),
-        newPassword,
-        confirmPassword,
-        email: forgotEmail.trim().toLowerCase(),
-      });
-      setForgotSuccess(res?.message || 'Password reset successfully! You can now sign in.');
-      setFormData((prev) => ({ ...prev, email: forgotEmail, password: '' }));
-      setTimeout(() => {
-        setShowForgotModal(false);
-        setForgotStep(1);
-        setForgotSuccess(null);
-        setResetToken('');
-        setNewPassword('');
-        setConfirmPassword('');
-      }, 1800);
-    } catch (err) {
-      setForgotError(getErrorMessage(err) || 'Failed to reset password. Token may be expired or invalid.');
-    } finally {
-      setForgotSubmitting(false);
     }
   };
 
@@ -268,13 +191,7 @@ export function LoginForm() {
             <label htmlFor="login-password" style={styles.label} className="auth-label">Password *</label>
             <button
               type="button"
-              onClick={() => {
-                setForgotEmail(formData.email || '');
-                setForgotStep(1);
-                setForgotError(null);
-                setForgotSuccess(null);
-                setShowForgotModal(true);
-              }}
+              onClick={() => setShowForgotModal(true)}
               style={styles.forgotBtn}
               className="auth-forgot-btn"
             >
@@ -369,25 +286,26 @@ export function LoginForm() {
         </Link>
       </div>
 
-      {/* Forgot Password Recovery Modal */}
+      {/* Forgot Password Static Notice Modal */}
       {showForgotModal && (
         <div
           style={styles.modalOverlay}
-          onClick={() => !forgotSubmitting && setShowForgotModal(false)}
+          onClick={() => setShowForgotModal(false)}
         >
           <div
             style={styles.modalContent}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
+            aria-labelledby="forgot-password-title"
           >
             <div style={styles.modalHeader}>
-              <h3 style={styles.modalTitle}>
-                {forgotStep === 1 ? 'Reset Your Password' : 'Set New Password'}
+              <h3 id="forgot-password-title" style={styles.modalTitle}>
+                Password Reset Assistance
               </h3>
               <button
                 type="button"
-                onClick={() => !forgotSubmitting && setShowForgotModal(false)}
+                onClick={() => setShowForgotModal(false)}
                 style={styles.modalCloseBtn}
                 aria-label="Close"
               >
@@ -395,147 +313,41 @@ export function LoginForm() {
               </button>
             </div>
 
-            <p style={styles.modalSubtitle}>
-              {forgotStep === 1
-                ? 'Enter your registered email address and we will generate a secure reset token.'
-                : 'Enter your reset token and your desired new password.'}
-            </p>
-
-            {forgotSuccess && (
-              <div style={styles.modalSuccessBanner}>
-                <span>✓ {forgotSuccess}</span>
+            <div
+              style={{
+                backgroundColor: '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                borderRadius: '12px',
+                padding: '16px',
+                marginBottom: '18px',
+                fontSize: '13.5px',
+                lineHeight: 1.6,
+                color: '#334155',
+              }}
+            >
+              <p style={{ margin: '0 0 10px 0', fontWeight: 600, color: '#0F172A' }}>
+                Automated email password reset is currently unavailable while domain mail is being configured.
+              </p>
+              <p style={{ margin: '0 0 12px 0' }}>
+                Please contact our support team or your account administrator to have your password reset:
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px', color: '#1E293B' }}>
+                <div><strong>Email:</strong> {DEFAULT_CONTACT_CHANNELS.supportEmail}</div>
+                <div><strong>Toll-Free:</strong> {DEFAULT_CONTACT_CHANNELS.tollFreePhone}</div>
+                <div><strong>Office Phone:</strong> {DEFAULT_CONTACT_CHANNELS.supportPhone}</div>
+                <div><strong>Hours:</strong> {DEFAULT_CONTACT_CHANNELS.operatingHours}</div>
               </div>
-            )}
+            </div>
 
-            {forgotError && (
-              <div style={styles.modalErrorBanner}>
-                <span>⚠ {forgotError}</span>
-              </div>
-            )}
-
-            {forgotStep === 1 ? (
-              <form onSubmit={handleRequestReset} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div>
-                  <label style={styles.modalLabel}>Registered Email *</label>
-                  <input
-                    type="email"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    style={styles.modalInput}
-                    required
-                    autoFocus
-                    disabled={forgotSubmitting}
-                  />
-                </div>
-                <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotModal(false)}
-                    style={styles.modalSecondaryBtn}
-                    disabled={forgotSubmitting}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    style={{ ...styles.modalPrimaryBtn, opacity: forgotSubmitting ? 0.7 : 1 }}
-                    disabled={forgotSubmitting}
-                  >
-                    {forgotSubmitting ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                        <div className="ld-dots" style={{ '--ink': '#ffffff' }}><i></i><i></i><i></i></div>
-                        <span>Sending Link...</span>
-                      </span>
-                    ) : (
-                      'Generate Reset Token & Link'
-                    )}
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleConfirmReset} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div>
-                  <label style={styles.modalLabel}>Reset Token *</label>
-                  <input
-                    type="text"
-                    value={resetToken}
-                    onChange={(e) => setResetToken(e.target.value)}
-                    placeholder="64-character token"
-                    style={styles.modalInput}
-                    required
-                    disabled={forgotSubmitting}
-                  />
-                </div>
-                <div>
-                  <label style={styles.modalLabel}>New Password * (min 8 chars)</label>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      type={showNewPassword ? 'text' : 'password'}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      style={styles.modalInput}
-                      required
-                      disabled={forgotSubmitting}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPassword((p) => !p)}
-                      style={styles.modalEyeBtn}
-                      tabIndex={-1}
-                    >
-                      {showNewPassword ? 'Hide' : 'Show'}
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label style={styles.modalLabel}>Confirm New Password *</label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    style={styles.modalInput}
-                    required
-                    disabled={forgotSubmitting}
-                  />
-                </div>
-                <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setForgotStep(1)}
-                    style={styles.modalSecondaryBtn}
-                    disabled={forgotSubmitting}
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="submit"
-                    style={{ ...styles.modalPrimaryBtn, opacity: forgotSubmitting ? 0.7 : 1 }}
-                    disabled={forgotSubmitting}
-                  >
-                    {forgotSubmitting ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                        <div className="ld-dots" style={{ '--ink': '#ffffff' }}><i></i><i></i><i></i></div>
-                        <span>Updating...</span>
-                      </span>
-                    ) : (
-                      'Set New Password'
-                    )}
-                  </button>
-                </div>
-                <div style={{ textAlign: 'center', marginTop: '8px' }}>
-                  <Link
-                    to={`/reset-password?token=${encodeURIComponent(resetToken)}&email=${encodeURIComponent(forgotEmail)}`}
-                    onClick={() => setShowForgotModal(false)}
-                    style={{ fontSize: '12px', color: '#034EA2', fontWeight: '600', textDecoration: 'underline' }}
-                  >
-                    Or open full-screen reset page &rarr;
-                  </Link>
-                </div>
-              </form>
-            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(false)}
+                style={styles.modalPrimaryBtn}
+              >
+                Got It
+              </button>
+            </div>
           </div>
         </div>
       )}

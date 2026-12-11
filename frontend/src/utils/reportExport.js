@@ -37,7 +37,7 @@ function preloadImagesFromHtml(htmlString) {
  * Format currency helper
  */
 export function formatMoney(val) {
-  if (typeof val !== 'number' || isNaN(val)) return '$2,500.00';
+  if (typeof val !== 'number' || isNaN(val)) return '$3,000.00';
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -267,9 +267,9 @@ export async function downloadEstimatePdf(est = {}, cust = {}) {
       ? snap.calculatedTotal
       : typeof snap.total === 'number'
       ? snap.total
-      : 2500;
+      : 3000;
 
-  const minJobAmount = snap.minJob || est.minimumJobPrice || est.minJobAmount || 2500;
+  const minJobAmount = snap.minJob || est.minimumJobPrice || est.minJobAmount || 3000;
   const isMinJobApplies = est.minJobApplies || totalAmount <= minJobAmount;
 
   // Build DOM Element for PDF Rendering
@@ -485,8 +485,8 @@ export async function downloadEstimatePdf(est = {}, cust = {}) {
     <!-- 8. OFFICIAL FOOTER -->
     <div style="border-top: 1.5px solid #E2E8F0; padding-top: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 9.5px; color: #64748b; line-height: 1.45;">
       <div>
-        <strong style="color: #1E3A63;">Deck Restoration Plus, LLC</strong> • 152 Indian Mills Road, Shamong, NJ 08088<br>
-        Toll-Free Support: <strong style="color: #1E3A63;">(856) 678-3325</strong> | estimates@deckrestorationplus.com
+        <strong style="color: #1E3A63;">Deck Restoration Plus, LLC</strong> • 152 Indian Mills Road, Unit #B, Shamong, NJ 08088<br>
+        Toll-Free: <strong style="color: #1E3A63;">(866) 440-DECK / (866) 440-3325</strong> | Office: (609) 268-3436 | support@deckestimatorplus.com
       </div>
       <div style="text-align: right;">
         ${OPERATING_HOURS_PRINT_LINES.contracting}<br>
@@ -557,7 +557,7 @@ export function downloadEstimateExcel(est = {}, cust = {}) {
       ? est.total
       : typeof est.totalAmount === 'number'
       ? est.totalAmount
-      : 2500;
+      : 3000;
 
   const snap = est.pricingSnapshot || {};
   const length = est.length || est.deckDetails?.length || 20;
@@ -596,7 +596,7 @@ export function downloadEstimateExcel(est = {}, cust = {}) {
     ['', ''],
     ['FINANCIAL SUMMARY', ''],
     ['Guaranteed Estimate Total', `$${Number(totalAmount).toFixed(2)}`],
-    ['Standard Mobilization Floor', '$2,500.00'],
+    ['Standard Mobilization Floor', '$3,000.00'],
     ['Quality Guarantee', 'Certified Exterior Wood Restoration Specialists'],
     ['Company Contact', 'Deck Restoration Plus • (856) 678-3325 • estimates@deckrestorationplus.com'],
   ];

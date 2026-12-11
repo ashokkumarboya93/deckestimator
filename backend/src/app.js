@@ -148,11 +148,12 @@ app.get('/api/v1/settings/public', async (req, res, next) => {
     }).lean();
 
     const channels = {
-      supportPhone: '(856) 666-8888',
-      whatsappNumber: '+1 (856) 555-0199',
-      supportEmail: 'support@deckestimator.com',
-      businessAddress: '1452 Boardwalk Ave, Cherry Hill, NJ 08002',
-      operatingHours: 'Mon - Fri: 8:00 AM - 6:00 PM EST, Sat: 9:00 AM - 2:00 PM EST',
+      supportPhone: '(609) 268-3436',
+      tollFreePhone: '(866) 440-DECK / (866) 440-3325',
+      whatsappNumber: '(609) 351-6117',
+      supportEmail: 'support@deckestimatorplus.com',
+      businessAddress: '152 Indian Mills Road, Unit #B, Shamong, NJ 08088',
+      operatingHours: 'Mon-Fri, 8:00 AM - 5:00 PM ET',
       companyName: 'Deck Restoration Plus',
       brandTagline: 'Commercial & Residential Exterior Wood Restoration Specialists',
     };

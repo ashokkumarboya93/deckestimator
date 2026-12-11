@@ -10,10 +10,22 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 
 ---
 
-## 🌐 Live Production Deployments (Railway)
+## 🌐 Live Production & Preferred Domain
 
-- **Web Application (Frontend):** [https://deckestimatorplus.up.railway.app](https://deckestimatorplus.up.railway.app)
+- **Preferred Production Domain:** `https://deckestimatorplus.com`
+- **Web Application (Railway):** [https://deckestimatorplus.up.railway.app](https://deckestimatorplus.up.railway.app)
 - **REST API & Health Check (Backend):** [https://deckestimatorplus-api.up.railway.app/api/v1/health](https://deckestimatorplus-api.up.railway.app/api/v1/health)
+
+---
+
+## 📞 Contact & Support Details
+
+- **Office Address:** 152 Indian Mills Road, Unit #B, Shamong, NJ 08088
+- **Toll-Free:** `(866) 440-DECK` / `(866) 440-3325`
+- **Office Phone:** `(609) 268-3436`
+- **WhatsApp:** `(609) 351-6117`
+- **Support Email:** `support@deckestimatorplus.com`
+- **Operating Hours:** `Mon-Fri, 8:00 AM - 5:00 PM ET`
 
 ---
 
@@ -22,12 +34,12 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 ### 1. 🏡 Customer Portal
 - **Continuous Deck Restoration Estimator**: Real-time calculation engine supporting deck shapes, linear railings (`4 sq ft/LF`), count-based stair steps (`12 sq ft/step`), fascia, posts, joists, pergola, privacy walls, wood species modifiers, elevation access tiers, and stacked-finish add-ons.
 - **Deck Condition & Photo Assessment**: Upload daylight deck photos, report structural conditions (good, weathered, mold, peeling, cracked, loose, rotted, warped, water-damaged), and convert estimates directly into verified booking inquiries (`Estimation Service`) synced with Admin Leads and Projects.
-- **Role-Isolated Estimate Output**: Customers receive a clean, transparent single-number total (with optional `$2,500` local / `$3,000` extended mobilization floor notice) and one-click **PDF** and **Excel** exports.
+- **Role-Isolated Estimate Output**: Customers receive a clean, transparent single-number total with the **$3,000 minimum job price (2027 standard)** automatically applied, plus one-click **PDF** and **Excel** exports.
 - **Profile & Self-Service Account Deletion**: Manage contact details, address, avatar, password, or permanently delete account from MongoDB.
 
 ### 2. 🔨 Contractor Portal
 - **Verification & Compliance Hub**: Upload Contractor License, General Liability Insurance, and Business Registration certificates for administrative review.
-- **Wholesale Trade Discounts**: Automatic **5% default wholesale contractor discount** (or custom admin-tuned individual percentage override) applied directly inside the estimator.
+- **Wholesale Trade Discounts & Minimum Toggle**: Automatic **5% default wholesale contractor discount** (or custom admin-tuned individual percentage override) applied directly inside the estimator, plus the ability to toggle the **$3,000 minimum-price rule ON or OFF** for contractor quotes.
 - **Full Technical Breakdown & Repair Engine**: View itemized base hours, wood/access labor adjustments (`$250/hr`), low–high pricing ranges, and overlap-prevented repair estimates.
 - **Leads, Projects & Commissions**: Manage assigned customer leads, track 4-stage project progress, and monitor commissions/earnings.
 - **Profile & Self-Service Account Deletion**: Manage personal/business credentials, compliance documents, or permanently delete account.
@@ -37,7 +49,7 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 - **User Management & Dossier Profiles**: Multi-tab user directory (`Active`, `Blocked`, `Inactive`), bulk/individual permanent DB deletion (allowing clean email re-registration), block/unblock moderation, and full user dossier pages with real estimates, decks, enquiries, and direct PDF downloads.
 - **Verification & Progress**: Review contractor applications, compliance documents, and wholesale discount requests with live sidebar alert bubbles.
 - **Lead Management & 4-Stage Projects**: Differentiated `Reach Out` vs. `Estimation Service` lead routing, uploaded photo inspection, PDF/CSV/Excel exports, and live stage updates synced to Customer/Contractor portals.
-- **Pricing & Discounts Tuning Engine**: Live editing of Master Rates (`$250/hr`, `$2,500`/`$3,000` floors, `$200` travel fee), 12-cell Base Rate Card Matrix, Wood Species, Deck Components, Scope of Work production speeds, and Individual Contractor Trade Discount tuning.
+- **Pricing & Discounts Tuning Engine**: Live editing of Master Rates (`$250/hr`, `$3,000` minimum job floor, `$200` travel fee, `100 sq. ft./gal` cleaners & `150 sq. ft./gal` stain coverage), 12-cell Base Rate Card Matrix, Wood Species, Deck Components, Scope of Work production speeds, and Individual Contractor Trade Discount tuning.
 - **Reports, Analytics & Audit Trail**: Real-time revenue analytics, leads & projects charts, contractor leaderboard, catalog/wood demand plots, and a **System Audit Trail** with concise summaries and **See More / See Less** expansion.
 - **System Settings & Targeted Notifications**: Search and multi-select specific customers/contractors by name, email, phone, or company to dispatch in-app notifications, configure contact channels, and monitor database diagnostics.
 - **Admin Guidelines & Manuals**: Interactive operational SOPs with direct one-click PDF downloads for both the **Admin Manual** and **Calculator Engine & Formulas Guide**.
@@ -46,7 +58,7 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 
 ## 🔐 Authentication, Security & UX Enhancements
 - **Mandatory Mobile Phone Number** on both Customer and Contractor registration.
-- **Secure Email-Based Password Reset** (`/reset-password?token=...&email=...`) requiring both token validation and email identity lookup.
+- **Static Password Reset Assistance**: Displays support contact instructions (`support@deckestimatorplus.com`, `(866) 440-DECK`) while domain mail is being configured.
 - **First-Time Welcome Modal**: Role-tailored onboarding modal displayed once per newly registered user account.
 - **Global Scroll-to-Top**: Every route transition resets scroll position to `(0, 0)`.
 - **Pure CSS V-Grade Triple Dots Loader**: Lightweight `.ld-dots` indicator on authentication and action flows.

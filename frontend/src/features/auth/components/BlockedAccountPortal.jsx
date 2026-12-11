@@ -209,7 +209,7 @@ export default function BlockedAccountPortal({ user }) {
 
         {/* Footer Support Info */}
         <div style={styles.footerNote} className="blocked-portal-footer">
-          Need urgent assistance? Contact Deck Restoration Plus Support at <strong>support@deckrestorationplus.com</strong> or call <strong>(800) 555-DECK</strong>.
+          Need urgent assistance? Contact Deck Restoration Plus Support at <strong>support@deckestimatorplus.com</strong> or call <strong>(866) 440-DECK / (866) 440-3325</strong>.
         </div>
       </div>
     </div>

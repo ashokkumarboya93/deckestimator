@@ -1103,7 +1103,7 @@ export default function AdminLeadManagementPage() {
           surfaceDetails: selectedLead.surfaceDetails || leadDossier?.surfaceDetails || leadDossier?.deckDetails?.surfaceDetails,
           visibleConditions: selectedLead.visibleConditions || leadDossier?.visibleConditions || leadDossier?.deckDetails?.visibleConditions || [],
           services: selectedLead.services || leadDossier?.services || leadDossier?.estimateDetails?.calculationDetails?.services || [],
-          totalAmount: selectedLead.estimatedValue || leadDossier?.estimateDetails?.totalAmount || 2500,
+          totalAmount: selectedLead.estimatedValue || leadDossier?.estimateDetails?.totalAmount || 3000,
           deckDetails: leadDossier?.deckDetails || selectedLead.deckSnapshot || {},
           estimateDetails: leadDossier?.estimateDetails || selectedLead.estimateSnapshot || {},
         };
@@ -1238,7 +1238,7 @@ export default function AdminLeadManagementPage() {
                           </span>
                           {(selectedLead.minJobApplied || selectedLead.isMinJobApplied || leadDossier?.lead?.minJobApplied) ? (
                             <span style={{ fontSize: '11px', color: '#b45309', fontWeight: '700', backgroundColor: '#fef3c7', padding: '2px 6px', borderRadius: '4px', border: '1px solid #fde68a', marginTop: '2px', display: 'inline-block' }}>
-                              ⚡ Min Job Floor ($2,500 Applied)
+                              ⚡ Min Job Floor ($3,000 Applied)
                             </span>
                           ) : (
                             <span style={{ fontSize: '11px', color: '#15803d', fontWeight: '700', backgroundColor: '#ecfdf5', padding: '2px 6px', borderRadius: '4px', border: '1px solid #a7f3d0', marginTop: '2px', display: 'inline-block' }}>
@@ -1425,7 +1425,7 @@ export default function AdminLeadManagementPage() {
                             <div style={{ ...styles.dossierItem, backgroundColor: '#fef3c7', padding: '6px 8px', borderRadius: '6px', border: '1px solid #fde68a' }}>
                               <span style={{ ...styles.dossierLabel, color: '#92400e' }}>⚡ Mobilization Pricing Floor:</span>
                               <span style={{ ...styles.dossierVal, color: '#b45309', fontWeight: '800' }}>
-                                $2,500 Applied (Pure Subtotal: ${Number(selectedLead.pureCalculated || leadDossier?.lead?.pureCalculated || 0).toLocaleString()})
+                                $3,000 Applied (Pure Subtotal: ${Number(selectedLead.pureCalculated || leadDossier?.lead?.pureCalculated || 0).toLocaleString()})
                               </span>
                             </div>
                           )}
@@ -1520,7 +1520,7 @@ export default function AdminLeadManagementPage() {
                           <>
                             <div style={styles.dossierItem}>
                               <span style={styles.dossierLabel}>Minimum Job Dispatch Price:</span>
-                              <span style={{ ...styles.dossierVal, color: '#b45309', fontWeight: '700' }}>$2,500.00 (Enforced)</span>
+                              <span style={{ ...styles.dossierVal, color: '#b45309', fontWeight: '700' }}>$3,000.00 (Enforced)</span>
                             </div>
                             <div style={styles.dossierItem}>
                               <span style={styles.dossierLabel}>Pure Scope Subtotal:</span>
@@ -1530,7 +1530,7 @@ export default function AdminLeadManagementPage() {
                         ) : (
                           <div style={styles.dossierItem}>
                             <span style={styles.dossierLabel}>Standard Mobilization Floor:</span>
-                            <span style={{ ...styles.dossierVal, color: '#64748b' }}>$2,500.00 (Not Applied • Pure Rate Billed)</span>
+                            <span style={{ ...styles.dossierVal, color: '#64748b' }}>$3,000.00 (Not Applied • Pure Rate Billed)</span>
                           </div>
                         )}
                         <div style={{ ...styles.dossierItem, borderTop: '1.5px solid #cbd5e1', paddingTop: '8px', marginTop: '6px' }}>

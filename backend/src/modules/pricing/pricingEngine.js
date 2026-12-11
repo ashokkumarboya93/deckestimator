@@ -126,7 +126,11 @@ const DEFAULT_PRICING_CONFIG = {
     fasciaSqftPerLf: 1.5,
   },
   travel: { freeMinutes: 45, fee: 200 },
-  minJob: { near: 2500, far: 3000 },
+  minJob: { near: 3000, far: 3000 },
+  coverageRates: {
+    cleanersAndProductsSqFtPerGallon: 100,
+    stainSqFtPerGallon: 150,
+  },
 };
 
 /**
@@ -577,7 +581,7 @@ function calculateRestorationEstimate(inp = {}, customCfg = null) {
   const travelMinutes = n(inp.travelMinutes !== undefined ? inp.travelMinutes : 30);
   const far = travelMinutes > (travelCfg.freeMinutes || 45);
   const travelFee = far ? (travelCfg.fee || 200) : 0;
-  const minJob = far ? (minJobCfg.far || 3000) : (minJobCfg.near || 2500);
+  const minJob = far ? (minJobCfg.far || 3000) : (minJobCfg.near || 3000);
 
   // F14 & F15 Totals
   const posDefault = cfg.ratePosition !== undefined ? Number(cfg.ratePosition) : 0.5;
@@ -641,10 +645,24 @@ function calculateRestorationEstimate(inp = {}, customCfg = null) {
     ? `Important Notice: Deck Restoration Plus maintains a standard project mobilization minimum of $${minJob.toLocaleString()} for this service tier. Because your calculated estimate ($${calculatedTotal.toLocaleString()}) is below this threshold, the $${minJob.toLocaleString()} minimum job price will apply upon final dispatch and booking.`
     : null;
 
+  // Formula 4: Cleaners & Products Coverage (100 sq ft/gal) & Stain Coverage (150 sq ft/gal)
+  const covCfg = cfg.coverageRates || DEFAULT_PRICING_CONFIG.coverageRates;
+  const cleanerCov = Number(covCfg?.cleanersAndProductsSqFtPerGallon || 100);
+  const stainCov = Number(covCfg?.stainSqFtPerGallon || 150);
+  const needsCleaners = S.has('cleaning') || S.has('pressure_washing') || stripping || S.has('brightening');
+  const cleanersGallons = needsCleaners ? Math.max(1, Math.ceil(A / cleanerCov)) : 0;
+  const stainGallons = finishes.length > 0 ? Math.max(1, Math.ceil(A / stainCov)) : 0;
+
   return {
     // Operational Breakdown (Contractor / Admin View)
     areas,
     A,
+    materialCoverage: {
+      cleanerCoverageSqFtPerGallon: cleanerCov,
+      stainCoverageSqFtPerGallon: stainCov,
+      cleanersGallons,
+      stainGallons,
+    },
     prep,
     finish,
     col,

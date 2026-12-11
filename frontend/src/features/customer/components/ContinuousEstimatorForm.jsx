@@ -893,8 +893,9 @@ export default function ContinuousEstimatorForm({
   const [applyContractorDiscount, setApplyContractorDiscount] = useState(true);
   const [contractorDiscountPercent, setContractorDiscountPercent] = useState(5);
 
-  // Minimum Job Mobilization Price Toggle (Default FALSE: pure calculated price without minimum job price)
-  const [applyMinJobPrice, setApplyMinJobPrice] = useState(false);
+  // Minimum Job Mobilization Price Toggle:
+  // Customers: automatically apply $3,000 minimum; Contractors: toggle ON or OFF
+  const [applyMinJobPrice, setApplyMinJobPrice] = useState(!isContractor);
 
   // Fetch Contractor's Active or Admin-tuned discount rate
   useEffect(() => {
@@ -909,7 +910,7 @@ export default function ContinuousEstimatorForm({
           setContractorDiscountPercent(rate);
         }
       } catch (err) {
-        console.warn('[Contractor Discount Fetch Note]: Using default 10%', err.message);
+        console.warn('[Contractor Discount Fetch Note]: Using default 5%', err.message);
       }
     }
     loadContractorDiscount();
@@ -1443,8 +1444,8 @@ export default function ContinuousEstimatorForm({
       forContractor: isContractor,
     });
 
-    const pureCalculatedTotal = localCalc.calculatedTotal !== undefined ? localCalc.calculatedTotal : (localCalc.total || 2500);
-    const minJobFloor = localCalc.minJob || 2500;
+    const pureCalculatedTotal = localCalc.calculatedTotal !== undefined ? localCalc.calculatedTotal : (localCalc.total || 3000);
+    const minJobFloor = localCalc.minJob || 3000;
     const floorCalculatedTotal = localCalc.floorTotal || Math.max(pureCalculatedTotal, minJobFloor);
     const initialChosenTotal = applyMinJobPrice ? floorCalculatedTotal : pureCalculatedTotal;
     const fallbackRef = `DP-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
@@ -3213,14 +3214,14 @@ export default function ContinuousEstimatorForm({
                   className={`estimator-official-total-box ${priceBoxHighlighted ? 'estimator-price-highlighted' : ''}`}
                 >
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#EFF6FF', color: '#034EA2', border: '1px solid #BFDBFE', padding: '4px 14px', borderRadius: '9999px', fontSize: '11.5px', fontWeight: '800', marginBottom: '8px', letterSpacing: '0.3px' }}>
-                    ★ SUBMITTED ESTIMATE • PURE CALCULATED PRICE
+                    ★ SUBMITTED ESTIMATE • {applyMinJobPrice ? 'MINIMUM JOB FLOOR APPLIED' : 'PURE CALCULATED PRICE'}
                   </div>
                   <span style={{ ...styles.customerTotalSub, color: '#034EA2' }}>Official Guaranteed Estimate Total</span>
                   <strong style={{ ...styles.customerTotalAmt, color: '#034EA2' }} className="estimator-official-amt">
                     ${((applyMinJobPrice
                       ? Math.max(
                           officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total,
-                          officialEstimate.minJobAmount || 2500
+                          officialEstimate.minJobAmount || 3000
                         )
                       : (officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total)
                     )).toLocaleString()}
@@ -3273,28 +3274,14 @@ export default function ContinuousEstimatorForm({
                     </svg>
                     <div style={{ flex: 1, textAlign: 'left' }}>
                       <strong style={{ color: '#92400E', fontSize: '13px', display: 'block', marginBottom: '4px' }}>
-                        Important Note — Minimum Job Price:
+                        Important Note — Minimum Job Price ($3,000):
                       </strong>
-                      <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: '#78350F', lineHeight: 1.45 }}>
-                        Deck Restoration Plus maintains a standard mobilization minimum of <strong>${(officialEstimate.minJobAmount || 2500).toLocaleString()}</strong> for this service tier.
-                        By default, your estimate shows the pure calculated price (${(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total).toLocaleString()}) without the minimum job price applied.
+                      <p style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#78350F', lineHeight: 1.45 }}>
+                        Deck Restoration Plus maintains a standard mobilization minimum of <strong>${(officialEstimate.minJobAmount || 3000).toLocaleString()}</strong> for customer projects.
+                        {(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total) < (officialEstimate.minJobAmount || 3000)
+                          ? ` Because the pure calculated scope is $${(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total).toLocaleString()}, the $${(officialEstimate.minJobAmount || 3000).toLocaleString()} minimum job price is automatically applied.`
+                          : ' Your calculated scope meets or exceeds this minimum mobilization threshold.'}
                       </p>
-                      <label style={styles.minJobCheckboxLabel}>
-                        <input
-                          type="checkbox"
-                          checked={applyMinJobPrice}
-                          onChange={(e) => handleToggleMinJobPrice(e.target.checked)}
-                          style={styles.minJobCheckboxInput}
-                        />
-                        <span style={styles.minJobCheckboxText}>
-                          Apply standard minimum job mobilization price (${(officialEstimate.minJobAmount || 2500).toLocaleString()})
-                        </span>
-                      </label>
-                      {applyMinJobPrice && (
-                        <span style={{ display: 'block', marginTop: '6px', fontSize: '11px', color: '#B45309', fontWeight: '600' }}>
-                          ✓ Minimum job mobilization price applied (${(Math.max(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total, officialEstimate.minJobAmount || 2500)).toLocaleString()}). Uncheck to return to pure calculated price.
-                        </span>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -3319,7 +3306,7 @@ export default function ContinuousEstimatorForm({
 
                   {(() => {
                     const pureBase = officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total;
-                    const contractorMinJobAmt = officialEstimate.minJobAmount || 2500;
+                    const contractorMinJobAmt = officialEstimate.minJobAmount || 3000;
                     const activeBase = applyMinJobPrice ? Math.max(pureBase, contractorMinJobAmt) : pureBase;
                     const discountedAmt = Math.max(0, Math.round(activeBase * (1 - contractorDiscountPercent / 100)));
                     const wholesaleSavings = Math.round(activeBase * (contractorDiscountPercent / 100));
@@ -3779,7 +3766,7 @@ export default function ContinuousEstimatorForm({
                     ${((applyMinJobPrice
                       ? Math.max(
                           officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total,
-                          officialEstimate.minJobAmount || 2500
+                          officialEstimate.minJobAmount || 3000
                         )
                       : (officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total)
                     )).toLocaleString()}
@@ -3820,7 +3807,7 @@ export default function ContinuousEstimatorForm({
                     <strong style={{ ...styles.totalAmount, color: applyContractorDiscount ? '#15803D' : '#034EA2', fontSize: '24px' }}>
                       ${(() => {
                         const baseAmt = applyMinJobPrice
-                          ? (contractorPricing.floorTotal || Math.max(contractorPricing.calculatedTotal || 0, 2500))
+                          ? (contractorPricing.floorTotal || Math.max(contractorPricing.calculatedTotal || 0, 3000))
                           : (contractorPricing.calculatedTotal || contractorPricing.total || 0);
                         const finalAmt = applyContractorDiscount
                           ? Math.round(baseAmt * (1 - contractorDiscountPercent / 100))
@@ -3832,7 +3819,7 @@ export default function ContinuousEstimatorForm({
                   <div style={styles.rangeRow}>
                     <span>Low – High Range:</span>
                     <strong>
-                      ${Number(applyMinJobPrice ? (contractorPricing.low || 2500) : (contractorPricing.lowCalculated || contractorPricing.low || contractorPricing.calculatedTotal || 0)).toLocaleString()} – ${Number(applyMinJobPrice ? (contractorPricing.high || 2500) : (contractorPricing.highCalculated || contractorPricing.high || contractorPricing.calculatedTotal || 0)).toLocaleString()}
+                      ${Number(applyMinJobPrice ? (contractorPricing.low || 3000) : (contractorPricing.lowCalculated || contractorPricing.low || contractorPricing.calculatedTotal || 0)).toLocaleString()} – ${Number(applyMinJobPrice ? (contractorPricing.high || 3000) : (contractorPricing.highCalculated || contractorPricing.high || contractorPricing.calculatedTotal || 0)).toLocaleString()}
                     </strong>
                   </div>
                 </div>
@@ -3855,7 +3842,7 @@ export default function ContinuousEstimatorForm({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
               <div style={{ padding: '10px 12px', backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '8px' }}>
                 <span className="estimator-mini-badge" style={{ display: 'inline-block', backgroundColor: '#1E3A63', color: '#FFFFFF', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', marginBottom: '4px' }}>
-                  $2,500 Floor
+                  $3,000 Floor
                 </span>
                 <p style={{ margin: 0, fontSize: '11px', color: '#1E3A63', lineHeight: 1.4 }}>
                   <strong>Standard Mobilization Minimum:</strong> Standard certified crew mobilization minimum applies to all project tiers.

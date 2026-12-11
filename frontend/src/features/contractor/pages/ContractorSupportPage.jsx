@@ -320,7 +320,7 @@ export default function ContractorSupportPage() {
                 <span style={styles.panelTitle}>Phone Lines</span>
               </div>
               <div style={styles.panelBody}>
-                <a href={`tel:${phoneClean || '18566668888'}`} style={styles.contactBoldLink}>Direct: {contact.supportPhone || '(856) 666-8888'}</a>
+                <a href={`tel:${phoneClean || '16092683436'}`} style={styles.contactBoldLink}>Office: {contact.supportPhone || '(609) 268-3436'} | Toll-Free: (866) 440-DECK</a>
                 {contact.whatsappNumber && (
                   <a href={`https://wa.me/${(contact.whatsappNumber || '').replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" style={{ ...styles.contactBoldLink, fontSize: '12px', color: '#16A34A' }}>
                     WhatsApp: {contact.whatsappNumber}
@@ -344,12 +344,12 @@ export default function ContractorSupportPage() {
                 <span style={styles.panelTitle}>Official Email</span>
               </div>
               <div style={styles.panelBody}>
-                <span style={{ fontWeight: '700', color: '#1E3A63', wordBreak: 'break-all' }}>{contact.supportEmail || 'support@deckestimator.com'}</span>
+                <span style={{ fontWeight: '700', color: '#1E3A63', wordBreak: 'break-all' }}>{contact.supportEmail || 'support@deckestimatorplus.com'}</span>
               </div>
             </div>
             <div style={styles.panelActionsRow}>
               <a
-                href={`mailto:${contact.supportEmail || 'support@deckestimator.com'}?subject=Contractor%20Partner%20Inquiry`}
+                href={`mailto:${contact.supportEmail || 'support@deckestimatorplus.com'}?subject=Contractor%20Partner%20Inquiry`}
                 style={{ ...styles.actionPill, ...styles.actionPillDark }}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -361,7 +361,7 @@ export default function ContractorSupportPage() {
               <button
                 type="button"
                 onClick={() => {
-                  navigator.clipboard?.writeText(contact.supportEmail || 'support@deckestimator.com');
+                  navigator.clipboard?.writeText(contact.supportEmail || 'support@deckestimatorplus.com');
                   setCopiedEmail(true);
                   setTimeout(() => setCopiedEmail(false), 2000);
                 }}
@@ -462,7 +462,7 @@ export default function ContractorSupportPage() {
                 </svg>
                 <span>Contracting Services</span>
               </div>
-              <span style={styles.scheduleBadge}>Mon – Thu Field Ops</span>
+              <span style={styles.scheduleBadge}>Mon – Fri Operations</span>
             </div>
             <table style={styles.hoursTable}>
               <thead>

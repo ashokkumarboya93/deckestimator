@@ -1092,7 +1092,7 @@ export default function AdminProjectsPage() {
                 </div>
                 <div style={styles.highlightBlock}>
                   <span style={styles.highlightLabel}>Guaranteed Estimate</span>
-                  <span style={styles.highlightAmount}>${Number(selectedProject.totalAmount || 2500).toLocaleString()}</span>
+                  <span style={styles.highlightAmount}>${Number(selectedProject.totalAmount || 3000).toLocaleString()}</span>
                 </div>
                 <div style={styles.highlightBlock}>
                   <span style={styles.highlightLabel}>Deck Dimensions & Area</span>
@@ -1328,12 +1328,12 @@ export default function AdminProjectsPage() {
                 </div>
                 <div style={styles.dossierItem}>
                   <span style={styles.dossierLabel}>Minimum Job Dispatch Price:</span>
-                  <span style={styles.dossierVal}>$2,500.00</span>
+                  <span style={styles.dossierVal}>$3,000.00</span>
                 </div>
                 <div style={{ ...styles.dossierItem, borderTop: '1.5px solid #cbd5e1', paddingTop: '8px', marginTop: '6px' }}>
                   <span style={{ ...styles.dossierLabel, fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>Guaranteed Estimate Total:</span>
                   <span style={{ ...styles.dossierVal, fontSize: '18px', fontWeight: '900', color: '#047857' }}>
-                    ${Number(selectedProject.totalAmount || 2500).toLocaleString()}
+                    ${Number(selectedProject.totalAmount || 3000).toLocaleString()}
                   </span>
                 </div>
                 {selectedProject.estimateData?.customerFacingStatus?.note && (

@@ -110,7 +110,7 @@ const leadSchema = new mongoose.Schema(
       estimateVersion: { type: Number, default: null },
       totalAmount: { type: Number, default: null },
       currency: { type: String, default: 'USD' },
-      minimumJobPrice: { type: Number, default: 2500 },
+      minimumJobPrice: { type: Number, default: 3000 },
       minJobApplied: { type: Boolean, default: false },
       minJobAdjustment: { type: Number, default: 0 },
       calculatedTotal: { type: Number, default: 0 },

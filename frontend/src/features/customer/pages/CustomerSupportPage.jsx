@@ -1280,7 +1280,7 @@ export default function CustomerSupportPage() {
                   <span className="drp-sup-contact-title">Phone Lines</span>
                 </div>
                 <div className="drp-sup-contact-body">
-                  <a href={`tel:${phoneClean || '18566668888'}`} className="drp-sup-contact-bold-link">Direct: {contact.supportPhone || '(856) 666-8888'}</a>
+                  <a href={`tel:${phoneClean || '16092683436'}`} className="drp-sup-contact-bold-link">Office: {contact.supportPhone || '(609) 268-3436'} | Toll-Free: (866) 440-DECK</a>
                   {contact.whatsappNumber && (
                     <a href={`https://wa.me/${(contact.whatsappNumber || '').replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="drp-sup-contact-bold-link" style={{ fontSize: '12px', color: '#16A34A' }}>
                       WhatsApp: {contact.whatsappNumber}
@@ -1304,12 +1304,12 @@ export default function CustomerSupportPage() {
                   <span className="drp-sup-contact-title">Official Email</span>
                 </div>
                 <div className="drp-sup-contact-body">
-                  <span style={{ fontWeight: '700', color: '#1E3A63', wordBreak: 'break-all' }}>{contact.supportEmail || 'support@deckestimator.com'}</span>
+                  <span style={{ fontWeight: '700', color: '#1E3A63', wordBreak: 'break-all' }}>{contact.supportEmail || 'support@deckestimatorplus.com'}</span>
                 </div>
               </div>
               <div className="drp-sup-contact-actions">
                 <a
-                  href={`mailto:${contact.supportEmail || 'support@deckestimator.com'}?subject=Deck%20Restoration%20Inquiry`}
+                  href={`mailto:${contact.supportEmail || 'support@deckestimatorplus.com'}?subject=Deck%20Restoration%20Inquiry`}
                   className="drp-sup-action-pill drp-sup-action-dark"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1412,7 +1412,7 @@ export default function CustomerSupportPage() {
                   </svg>
                   <span>Contracting Services</span>
                 </div>
-                <span className="drp-sup-schedule-badge">Mon – Thu Field Ops</span>
+                <span className="drp-sup-schedule-badge">Mon – Fri Operations</span>
               </div>
               <table className="drp-sup-hours-table">
                 <thead>
