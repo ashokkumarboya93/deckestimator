@@ -157,7 +157,7 @@ export default function DeckEstimatorPage() {
         estimateId: cleanEstimateId,
         deckId: cleanDeckId,
         estimateNumber: editEstimate.estimateNumber,
-        totalAmount: editEstimate.totalAmount || snap.total || 2500,
+        totalAmount: editEstimate.totalAmount || snap.total || 3000,
         pricingSnapshot: snap,
         estimateStatus: editEstimate.estimateStatus || 'CREATED',
       };

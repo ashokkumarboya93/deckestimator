@@ -235,7 +235,7 @@ export default function CustomerEstimatesPage() {
     if (typeof est.totalAmount === 'number' && est.totalAmount > 0) {
       return formatCurrency(est.totalAmount);
     }
-    return '$2,500.00';
+    return '$3,000.00';
   }
 
   // Get Deck Area & Dimensions
@@ -358,7 +358,7 @@ export default function CustomerEstimatesPage() {
     const created = estimates.filter((e) => getNormalizedStatus(e) === 'CREATED').length;
 
     const totalVal = estimates.reduce((sum, e) => {
-      const val = e.pricingSnapshot?.calculatedTotal || e.totalAmount || 2500;
+      const val = e.pricingSnapshot?.calculatedTotal || e.totalAmount || 3000;
       return sum + Number(val);
     }, 0);
 

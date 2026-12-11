@@ -374,7 +374,7 @@ export default function EstimateDetailPage() {
                 <td style={styles.td}>
                   <strong>{m.materialName}</strong>
                 </td>
-                <td style={styles.td}>{m.coverageValue || '200'} sq ft / {m.unitOfMeasure || 'unit'}</td>
+                <td style={styles.td}>{m.coverageValue || '150'} sq ft / {m.unitOfMeasure || 'unit'}</td>
                 <td style={styles.td}>
                   <strong>{m.quantity}</strong> {m.unitOfMeasure || 'units'}
                 </td>

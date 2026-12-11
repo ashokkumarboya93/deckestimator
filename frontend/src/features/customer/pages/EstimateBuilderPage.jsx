@@ -94,7 +94,7 @@ export default function EstimateBuilderPage() {
     const materialsBreakdown = [];
     const chosenMat = materials.find((m) => (m._id || m.id) === selectedMaterialId);
     if (chosenMat) {
-      const coverage = Number(chosenMat.coverageValue || 200);
+      const coverage = Number(chosenMat.coverageValue || 150);
       const unitCost = Number(chosenMat.unitCost || 0);
       const rawUnits = areaSqFt > 0 && coverage > 0 ? areaSqFt / coverage : 0;
       const unitsWithWaste = Math.ceil(rawUnits * wasteMultiplier * (numberOfCoats > 0 ? numberOfCoats : 1));

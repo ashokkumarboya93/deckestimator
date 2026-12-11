@@ -884,7 +884,7 @@ export default function CustomerLayout() {
                 <div style={styles.stepNum}>7</div>
                 <div>
                   <h4 style={styles.stepTitle}>Guaranteed Official Price &amp; Dispatch</h4>
-                  <p style={styles.stepDesc}>Receive a transparent, guaranteed estimate adhering to commercial standards ($2,500 local min job price / $3,000 extended travel) and book your inspection instantly.</p>
+                  <p style={styles.stepDesc}>Receive a transparent, guaranteed estimate adhering to commercial standards ($3,000 minimum job price) and book your inspection instantly.</p>
                 </div>
               </div>
             </div>

@@ -20,8 +20,10 @@ All pricing constants are stored in MongoDB (`PricingConfiguration.restorationPr
 | **Access Mode** | `accessMode` | **`'percent'`** | `'percent'` (multiplier on base hours) or `'fixed_hours'` |
 | **Free Travel Threshold** | `travel.freeMinutes` | **`45 min`** | One-way drive time covered without travel fee |
 | **Extended Travel Fee** | `travel.fee` | **`$200`** | Flat fee applied when `travelMinutes > 45` |
-| **Local Minimum Job** | `minJob.near` | **`$2,500`** | Standard mobilization floor when `travelMinutes <= 45` |
-| **Extended Minimum Job** | `minJob.far` | **`$3,000`** | Mobilization floor when `travelMinutes > 45` |
+| **Local Minimum Job** | `minJob.near` | **`$3,000`** | 2027 standard mobilization floor when `travelMinutes <= 45` |
+| **Extended Minimum Job** | `minJob.far` | **`$3,000`** | 2027 mobilization floor when `travelMinutes > 45` |
+| **Cleaners & Products Coverage** | `coverageRates.cleanersAndProductsSqFtPerGallon` | **`100 sq. ft./gal`** | Material estimation coverage rate for cleaners & brightening products |
+| **Stain Coverage** | `coverageRates.stainSqFtPerGallon` | **`150 sq. ft./gal`** | Material estimation coverage rate for deck stains & sealers |
 | **Contractor Default Discount** | `CONTRACTOR_DEFAULT_5` | **`5%`** | Global wholesale trade discount (Admin-tunable globally or per contractor) |
 
 ---
@@ -35,7 +37,7 @@ The engine converts every selected architectural component into equivalent squar
 | Component | Input Field(s) | Conversion Factor | Formula |
 | :--- | :--- | :---: | :--- |
 | **Deck Floor** | `deckArea` / `floorArea` | `1.0 × sq ft` | `floorVal` |
-| **Railings** | `railingLf` / `railingLength` | **`4 sq ft / LF`** | `railingLf × 4` (or direct `railingSqft`) |
+| **Railings** (`4.0 ft` height) | `railingLf` / `railingLength` | **`4 sq ft / LF`** | `railingLf × 4` (or direct `railingSqft`) |
 | **Stairs** | `stairSteps` / `stairCount` | **`12 sq ft / step`** | `stairSteps × 12` (or direct `stairSqft`) |
 | **Pergola** | `pergolaLength` / `pergolaLf` | **`1.5 sq ft / LF`** | `pergolaLf × 1.5` (or direct `pergolaSqft`) |
 | **Privacy Wall** | `privacyWallLength` | **`2 sq ft / LF`** | `privacyWallLf × 2` (or direct `privacyWallSqft`) |
@@ -191,7 +193,7 @@ $$
 - **Travel Distance Check:**
   - `far = (travelMinutes > 45)`
   - `travelFee = far ? 200 : 0`
-  - `minJob = far ? 3000 : 2500`
+  - `minJob = far ? 3000 : 3000` (`$3,000` 2027 standard)
 
 - **Calculated & Floor Totals:**
   $$
@@ -247,8 +249,8 @@ Repair charges are calculated **separately** for Contractor/Admin inspection wit
 
 ## 5. Role-Based Output Isolation (Q12 Compliance)
 
-- **Customer Output (`customerOutput`):** Displays **one total number only** (`calculatedTotal` by default, or `floorTotal` if `applyMinJobPrice` is selected) with zero internal rate-card or labor-hour breakdown, plus mobilization notice if under `$2,500 / $3,000`.
-- **Contractor & Admin Output:** Exposes full `areas`, `rateCardLookup`, `baseHours`, `woodHours`, `accessHours`, `labourAdj`, `low`/`high` range, `repairEstimate` line items, `overlapDeductions`, and `discountBreakdown`.
+- **Customer Output (`customerOutput`):** Displays **one total number only** with the **`$3,000` minimum job price** applied automatically and zero internal rate-card or labor-hour breakdown.
+- **Contractor & Admin Output:** Exposes full `areas`, `materialCoverage` (`100 sq. ft./gal` cleaners, `150 sq. ft./gal` stain), `rateCardLookup`, `baseHours`, `woodHours`, `accessHours`, `labourAdj`, `low`/`high` range, `repairEstimate` line items, `overlapDeductions`, `discountBreakdown`, and allows Contractors to toggle the **`$3,000` minimum-price rule ON or OFF**.
 
 ---
 
@@ -265,9 +267,9 @@ Repair charges are calculated **separately** for Contractor/Admin inspection wit
   5. **Additive Labor:**  
      `woodHours` = $14.80 \times 0.10 = 1.48\text{ hrs}$; `accessHours` = $0\text{ hrs}$  
      `labourAdj` = $1.48 \times \$250 = \mathbf{\$370.00}$
-  6. **Travel & Floor:** `travelFee = $0`, `minJob = $2,500`
-  7. **Final Total:** $\$2,405.00 + \$370.00 = \mathbf{\$2,775.00}$ (`minJobApplied = false`).
-  8. **With Contractor Default 5% Discount:** $\$2,775.00 - \$138.75 = \mathbf{\$2,636.25}$.
+  6. **Travel & Floor:** `travelFee = $0`, `minJob = $3,000`
+  7. **Calculated vs. Floor Total:** `calculatedTotal` = $\$2,405.00 + \$370.00 = \mathbf{\$2,775.00}$ (`minJobApplied = true`, `floorTotal = $3,000.00` for Customer quotes; Contractors can toggle minimum OFF to quote $\$2,775.00$).
+  8. **With Contractor Default 5% Discount (min OFF):** $\$2,775.00 - \$138.75 = \mathbf{\$2,636.25}$ (or $\$3,000.00 - \$150.00 = \mathbf{\$2,850.00}$ with min ON).
 
 ---
 

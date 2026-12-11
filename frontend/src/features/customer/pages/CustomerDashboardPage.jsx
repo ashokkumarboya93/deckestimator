@@ -135,7 +135,7 @@ export default function CustomerDashboardPage() {
   };
 
   function formatCurrency(val) {
-    if (typeof val !== 'number' || Number.isNaN(val)) return '$2,500.00';
+    if (typeof val !== 'number' || Number.isNaN(val)) return '$3,000.00';
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
@@ -150,7 +150,7 @@ export default function CustomerDashboardPage() {
     if (est.totalAmount) {
       return formatCurrency(est.totalAmount);
     }
-    return '$2,500.00';
+    return '$3,000.00';
   }
 
   function mapStage(status) {

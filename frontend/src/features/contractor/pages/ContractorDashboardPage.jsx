@@ -1081,7 +1081,7 @@ export default function ContractorDashboardPage() {
               <a href={`tel:${(contactChannels.supportPhone || '').replace(/[^0-9]/g, '') || '8664403325'}`} className="contractor-contact-val">
                 {contactChannels.supportPhone || '(866) 440-DECK'}
               </a>
-              <span className="contractor-contact-sub">Direct Line: {contactChannels.supportPhone || '(856) 666-8888'}</span>
+              <span className="contractor-contact-sub">Office: {contactChannels.supportPhone || '(609) 268-3436'} | Toll-Free: (866) 440-3325</span>
 
               <div style={{ marginTop: '8px' }}>
                 <a href={`tel:${(contactChannels.supportPhone || '').replace(/[^0-9]/g, '') || '8664403325'}`} className="contractor-contact-btn" style={styles.callNowBtn} title={`Call ${contactChannels.supportPhone || '(866) 440-DECK'}`}>
@@ -1112,18 +1112,18 @@ export default function ContractorDashboardPage() {
 
               <div style={styles.emailHighlightedBox}>
                 <a
-                  href={`mailto:${contactChannels.supportEmail || 'support@deckestimator.com'}`}
+                  href={`mailto:${contactChannels.supportEmail || 'support@deckestimatorplus.com'}`}
                   style={styles.emailLink}
-                  title={`Send email to ${contactChannels.supportEmail || 'support@deckestimator.com'}`}
+                  title={`Send email to ${contactChannels.supportEmail || 'support@deckestimatorplus.com'}`}
                 >
-                  {contactChannels.supportEmail || 'support@deckestimator.com'}
+                  {contactChannels.supportEmail || 'support@deckestimatorplus.com'}
                 </a>
               </div>
               <span className="contractor-contact-sub">Senior estimator inbox</span>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', flexWrap: 'wrap' }}>
                 <a
-                  href={`mailto:${contactChannels.supportEmail || 'support@deckestimator.com'}?subject=Contractor%20Partner%20Inquiry`}
+                  href={`mailto:${contactChannels.supportEmail || 'support@deckestimatorplus.com'}?subject=Contractor%20Partner%20Inquiry`}
                   className="contractor-contact-btn"
                   style={styles.emailUsBtn}
                   title="Open email composer"
@@ -1138,7 +1138,7 @@ export default function ContractorDashboardPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard?.writeText(contactChannels.supportEmail || 'support@deckestimator.com');
+                    navigator.clipboard?.writeText(contactChannels.supportEmail || 'support@deckestimatorplus.com');
                     setCopiedEmail(true);
                     setTimeout(() => setCopiedEmail(false), 2000);
                   }}
@@ -1178,7 +1178,7 @@ export default function ContractorDashboardPage() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <span className="contractor-contact-label" style={{ color: '#1E3A63' }}>Headquarters</span>
               <strong className="contractor-contact-val" style={{ color: '#0F172A', fontSize: '12px' }}>
-                {contactChannels.businessAddress || '1452 Boardwalk Ave, Cherry Hill, NJ 08002'}
+                {contactChannels.businessAddress || '152 Indian Mills Road, Unit #B, Shamong, NJ 08088'}
               </strong>
               <span className="contractor-contact-sub">{contactChannels.operatingHours || 'Mon - Fri: 8:00 AM - 6:00 PM EST'}</span>
               <div style={{ marginTop: '8px' }}>

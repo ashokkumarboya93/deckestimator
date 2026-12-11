@@ -79,7 +79,7 @@ const DEFAULT_ENGINE_CONFIG = {
   addonPerSqft: 1.0,
   startRate: 2.5,
   travel: { freeMinutes: 45, fee: 200 },
-  minJob: { near: 2500, far: 3000 },
+  minJob: { near: 3000, far: 3000 },
   rateCard: {
     clean: {
       sealer: [2.5, 3.0],
@@ -357,7 +357,7 @@ export default function AdminPricingDiscountsPage() {
       await adminApi.updatePricingConfig({
         restorationPricing: dataToSave,
         laborRate: dataToSave.labourRate,
-        minimumJobPrice: dataToSave.minJob?.near || 2500,
+        minimumJobPrice: dataToSave.minJob?.near || 3000,
       });
       setEngineConfig(dataToSave);
       setSuccessMsg(successNote || 'Estimator pricing configuration successfully saved and live calculation engine synchronized!');
@@ -945,7 +945,7 @@ export default function AdminPricingDiscountsPage() {
                   min="500"
                   max="10000"
                   step="50"
-                  value={engineConfig.minJob?.near || 2500}
+                  value={engineConfig.minJob?.near || 3000}
                   onChange={(e) => handleMinJobChange('near', e.target.value)}
                   style={styles.numericInput}
                 />

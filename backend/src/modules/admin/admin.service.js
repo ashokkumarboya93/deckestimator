@@ -506,7 +506,7 @@ async function getDashboardFastFallback() {
       hotPriorityLeads: lTot,
       activeProjects: pTot,
       totalEstimates: eTot,
-      estimatedValue: eTot * 2500,
+      estimatedValue: eTot * 3000,
       totalRevenue: Math.round(pTot * 1000),
       growth: { users: 0, customers: 0, contractors: 0, leads: 0, projects: 0, estimates: 0, value: 0 },
     },
@@ -2293,7 +2293,7 @@ async function listLeads({
     const deckWid = est?.deckDetails?.deckWidth || l.deckId?.dimensions?.width;
     const deckDimensions = (deckLen && deckWid) ? `${deckLen} ft × ${deckWid} ft` : (deckArea > 0 ? `${deckArea} sq ft` : '—');
 
-    const minJobThreshold = est?.pricingSnapshot?.minimumJobPrice ?? est?.minimumJobPrice ?? l.estimateSnapshot?.minimumJobPrice ?? 2500;
+    const minJobThreshold = est?.pricingSnapshot?.minimumJobPrice ?? est?.minimumJobPrice ?? l.estimateSnapshot?.minimumJobPrice ?? 3000;
     const minJobAdjustment = est?.minimumAdjustment ?? est?.pricingSnapshot?.minJobAdjustment ?? l.estimateSnapshot?.minJobAdjustment ?? 0;
     const pureCalculated = est?.subtotal ?? est?.pricingSnapshot?.calculatedTotal ?? l.estimateSnapshot?.calculatedTotal ?? (estimatedValue || 0);
     const minJobApplied = Boolean(
@@ -2518,7 +2518,7 @@ async function getLeadDetails(leadId) {
         lead.estimateSnapshot?.minJobApplied ??
         (lead.estimateId?.minimumAdjustment > 0)
       ),
-      minJobAmount: lead.estimateId?.pricingSnapshot?.minimumJobPrice ?? lead.estimateId?.minimumJobPrice ?? lead.estimateSnapshot?.minimumJobPrice ?? 2500,
+      minJobAmount: lead.estimateId?.pricingSnapshot?.minimumJobPrice ?? lead.estimateId?.minimumJobPrice ?? lead.estimateSnapshot?.minimumJobPrice ?? 3000,
       minJobAdjustment: lead.estimateId?.minimumAdjustment ?? lead.estimateId?.pricingSnapshot?.minJobAdjustment ?? lead.estimateSnapshot?.minJobAdjustment ?? 0,
       pureCalculated: lead.estimateId?.subtotal ?? lead.estimateId?.pricingSnapshot?.calculatedTotal ?? lead.estimateSnapshot?.calculatedTotal ?? 0,
     },
@@ -2972,8 +2972,8 @@ async function listCatalogCoverageRates() {
       name: `${c.materialType || 'Stain & Seal'} Coverage`,
       unitPrice: 0,
       unit: c.unit || 'sq ft/gal',
-      coveragePerGallon: `${c.coverageRateMin || 200} - ${c.coverageRateMax || 350}`,
-      description: c.notes || `Standard application: ${c.coverageRateMin || 200}-${c.coverageRateMax || 350} sq ft per gallon.`,
+      coveragePerGallon: `${c.coverageRateMin || 100} - ${c.coverageRateMax || 150}`,
+      description: c.notes || `Standard application: ${c.coverageRateMin || 100}-${c.coverageRateMax || 150} sq ft per gallon.`,
       active: c.status !== 'inactive',
     };
   });
@@ -3008,7 +3008,7 @@ async function getPricingConfig() {
       configurationName: 'Default Platform Pricing',
       isActive: true,
       laborRate: 250,
-      minimumJobPrice: 2500,
+      minimumJobPrice: 3000,
       basePricePerSqFt: 3.5,
       restorationPricing: DEFAULT_PRICING_CONFIG,
     });
@@ -3329,11 +3329,11 @@ async function getSystemSettings() {
     companyName: 'Deck Restoration Plus',
     brandTagline: 'Commercial & Residential Exterior Wood Restoration Specialists',
     platformLogoUrl: '',
-    supportEmail: 'support@deckestimator.com',
-    supportPhone: '(856) 666-8888',
-    whatsappNumber: '+1 (856) 555-0199',
-    businessAddress: '1452 Boardwalk Ave, Cherry Hill, NJ 08002',
-    operatingHours: 'Mon - Fri: 8:00 AM - 6:00 PM EST, Sat: 9:00 AM - 2:00 PM EST',
+    supportEmail: 'support@deckestimatorplus.com',
+    supportPhone: '(609) 268-3436',
+    whatsappNumber: '(609) 351-6117',
+    businessAddress: '152 Indian Mills Road, Unit #B, Shamong, NJ 08088',
+    operatingHours: 'Mon-Fri, 8:00 AM - 5:00 PM ET',
     currency: 'USD',
     taxRatePercent: 6.625,
     emailOnContractorRegister: true,

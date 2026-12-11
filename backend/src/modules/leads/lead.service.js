@@ -82,7 +82,7 @@ async function createCustomerLead(customerUser, payload) {
       throw error;
     }
 
-    const minJobFloor = estimate.pricingSnapshot?.minimumJobPrice ?? estimate.minimumJobPrice ?? 2500;
+    const minJobFloor = estimate.pricingSnapshot?.minimumJobPrice ?? estimate.minimumJobPrice ?? 3000;
     const isMinApplied = Boolean(estimate.pricingSnapshot?.minJobApplied ?? estimate.minJobApplied ?? (estimate.minimumAdjustment > 0));
     estimateSnapshot = {
       estimateId: estimate._id,
@@ -908,7 +908,7 @@ async function submitReachOutEnquiry(user, payload = {}) {
 
   let estimateSnapshot = undefined;
   if (resolvedEstimate) {
-    const minJobFloor = resolvedEstimate.pricingSnapshot?.minimumJobPrice ?? resolvedEstimate.minimumJobPrice ?? 2500;
+    const minJobFloor = resolvedEstimate.pricingSnapshot?.minimumJobPrice ?? resolvedEstimate.minimumJobPrice ?? 3000;
     const isMinApplied = Boolean(
       resolvedEstimate.pricingSnapshot?.minJobApplied ??
       resolvedEstimate.minJobApplied ??

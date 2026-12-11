@@ -254,94 +254,10 @@ async function getCurrentUser(userId) {
   };
 }
 
-/**
- * Initiate password recovery — generates a secure, single-use, 1-hour reset token.
- */
-async function requestPasswordReset(email) {
-  const normalizedEmail = (email || '').trim().toLowerCase();
-  const user = await User.findOne({ email: normalizedEmail });
-
-  if (!user) {
-    return {
-      message: 'If an account exists with that email address, password reset instructions have been generated.',
-    };
-  }
-
-  // Cryptographically secure 32-byte hex token
-  const rawToken = crypto.randomBytes(32).toString('hex');
-  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
-
-  user.passwordResetToken = hashedToken;
-  user.passwordResetExpires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour validity
-  await user.save({ validateBeforeSave: false });
-
-  const frontendOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
-  const resetLink = `${frontendOrigin}/reset-password?token=${rawToken}&email=${encodeURIComponent(user.email)}`;
-
-  console.log(`[PASSWORD_RESET_EMAIL] ========================================`);
-  console.log(`[PASSWORD_RESET_EMAIL] To: ${user.email}`);
-  console.log(`[PASSWORD_RESET_EMAIL] Subject: Deck Restoration Plus — Reset Your Password`);
-  console.log(`[PASSWORD_RESET_EMAIL] Reset Link: ${resetLink}`);
-  console.log(`[PASSWORD_RESET_EMAIL] ========================================`);
-
-  return {
-    message: `A secure password reset link has been dispatched to ${user.email}. Click the link to reset your account password.`,
-    resetToken: rawToken,
-    resetLink,
-    email: user.email,
-  };
-}
-
-/**
- * Complete password reset using valid, unexpired reset token and email lookup verification.
- */
-async function resetPasswordWithToken(rawToken, newPassword, email) {
-  if (!rawToken || !newPassword) {
-    throw new BadRequestError('Reset token and new password are required.');
-  }
-
-  const hashedToken = crypto.createHash('sha256').update(rawToken.trim()).digest('hex');
-
-  const query = {
-    passwordResetToken: hashedToken,
-    passwordResetExpires: { $gt: new Date() },
-  };
-
-  if (email && email.trim()) {
-    query.email = email.trim().toLowerCase();
-  }
-
-  const user = await User.findOne(query);
-
-  if (!user) {
-    throw new BadRequestError('Password reset link is invalid, expired, or does not match the provided email address.');
-  }
-
-  user.passwordHash = await User.hashPassword(newPassword);
-  user.passwordResetToken = null;
-  user.passwordResetExpires = null;
-  await user.save();
-
-  try {
-    const { invalidateAuthCache } = require('../../middleware/authenticate');
-    if (typeof invalidateAuthCache === 'function') {
-      invalidateAuthCache(user._id);
-    }
-  } catch (err) {
-    // ignore
-  }
-
-  return {
-    message: 'Your password has been securely reset. You can now log in with your new password.',
-  };
-}
-
 module.exports = {
   generateToken,
   registerUser,
   loginUser,
   loginAdmin,
   getCurrentUser,
-  requestPasswordReset,
-  resetPasswordWithToken,
 };

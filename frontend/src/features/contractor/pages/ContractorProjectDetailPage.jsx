@@ -200,7 +200,7 @@ export default function ContractorProjectDetailPage() {
   const servicesList = spec.services || deck.services || snap.services || ['cleaning', 'sealing'];
   const conditionsList = spec.conditions || deck.visibleConditions || [];
 
-  const rawTotal = Number(estimate.discountBreakdown?.originalTotal || snap.originalTotal || snap.calculatedTotal || snap.rawTotal || estimate.totalAmount || 2500);
+  const rawTotal = Number(estimate.discountBreakdown?.originalTotal || snap.originalTotal || snap.calculatedTotal || snap.rawTotal || estimate.totalAmount || 3000);
   const finalPrice = Number(estimate.totalAmount || snap.finalTotal || rawTotal);
   const discountAmount = Number(estimate.discountBreakdown?.discountAmount || (rawTotal > finalPrice ? (rawTotal - finalPrice) : 0));
   const isDiscountApplied = Boolean(estimate.discountBreakdown?.applied ?? (discountAmount > 0));
@@ -463,7 +463,7 @@ export default function ContractorProjectDetailPage() {
           </div>
           <div style={styles.metricItem}>
             <span style={styles.metricLabel}>Mobilization Floor</span>
-            <strong style={styles.metricVal}>${Number(snap.minJob || 2500).toLocaleString()} Standard</strong>
+            <strong style={styles.metricVal}>${Number(snap.minJob || 3000).toLocaleString()} Standard</strong>
           </div>
         </div>
       </div>
