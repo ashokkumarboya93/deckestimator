@@ -108,6 +108,7 @@ describe('Phase 3 — Authentication & Authorization Full Validation', () => {
         fullName: 'Alice Clone',
         email: 'ALICE@deckestimator.com', // Case-insensitive test
         password: 'AnotherPassword123!',
+        phone: '6095550102',
       }),
     });
 

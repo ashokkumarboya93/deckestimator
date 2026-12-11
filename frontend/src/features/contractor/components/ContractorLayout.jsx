@@ -31,9 +31,6 @@ export default function ContractorLayout() {
   const location = useLocation();
 
   const isBlocked = user?.accountStatus === 'blocked' || user?.status === 'blocked';
-  if (isBlocked) {
-    return <BlockedAccountPortal user={user} />;
-  }
 
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 1024 : false));
@@ -227,6 +224,10 @@ export default function ContractorLayout() {
       mounted = false;
     };
   }, []);
+
+  if (isBlocked) {
+    return <BlockedAccountPortal user={user} />;
+  }
 
   const handleLogout = async () => {
     await logout();
