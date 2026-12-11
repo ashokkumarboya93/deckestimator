@@ -1286,7 +1286,7 @@ export default function CustomerSupportPage() {
                       WhatsApp: {contact.whatsappNumber}
                     </a>
                   )}
-                  <span className="drp-sup-contact-sub-text">{contact.operatingHours || 'Mon – Fri: 8:00 AM – 6:00 PM EST'}</span>
+                  <span className="drp-sup-contact-sub-text">{contact.operatingHours || 'Mon-Fri, 8:00 AM - 5:00 PM ET'}</span>
                 </div>
               </div>
             </div>

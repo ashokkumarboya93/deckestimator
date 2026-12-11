@@ -20,12 +20,30 @@ export const DEFAULT_CONTACT_CHANNELS = {
 const STORAGE_KEY = 'deck_contact_channels';
 const UPDATE_EVENT = 'deck_contact_channels_updated';
 
+const LEGACY_REPLACEMENTS = {
+  supportPhone: ['(856) 666-8888', '856-666-8888'],
+  tollFreePhone: ['(866) 440-DECK'],
+  whatsappNumber: ['+1 (856) 555-0199', '(856) 555-0199'],
+  supportEmail: ['support@deckestimator.com', 'info@deckrestorationplus.com'],
+  businessAddress: ['1452 Boardwalk Ave, Cherry Hill, NJ 08002'],
+  operatingHours: ['Mon - Fri: 8:00 AM - 6:00 PM EST, Sat: 9:00 AM - 2:00 PM EST', 'Mon - Fri: 8:00 AM - 6:00 PM EST'],
+};
+
+function sanitizeChannels(raw = {}) {
+  const merged = { ...DEFAULT_CONTACT_CHANNELS, ...raw };
+  Object.entries(LEGACY_REPLACEMENTS).forEach(([key, legacyList]) => {
+    if (typeof merged[key] === 'string' && legacyList.includes(merged[key].trim())) {
+      merged[key] = DEFAULT_CONTACT_CHANNELS[key];
+    }
+  });
+  return merged;
+}
+
 export function getCachedContactChannels() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_CONTACT_CHANNELS, ...parsed };
+      return sanitizeChannels(JSON.parse(raw));
     }
   } catch {
     // fallback to defaults
@@ -35,7 +53,7 @@ export function getCachedContactChannels() {
 
 export function saveContactChannelsLocally(channels) {
   try {
-    const merged = { ...DEFAULT_CONTACT_CHANNELS, ...channels };
+    const merged = sanitizeChannels(channels);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
     window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: merged }));
   } catch {

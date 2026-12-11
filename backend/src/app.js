@@ -35,7 +35,7 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(cookieParser());
 app.use(sanitizeInput);
-app.use('/uploads', express.static(path.join(__dirname, '../uploads'), { maxAge: '7d', etag: true }));
+app.use('/uploads/catalog', express.static(path.join(__dirname, '../uploads/catalog'), { maxAge: '7d', etag: true }));
 
 // Pre-register all Mongoose schemas to guarantee zero MissingSchemaError during population
 require('./modules/users/users.model');
@@ -143,7 +143,7 @@ app.get('/api/v1/settings/public', async (req, res, next) => {
     const settings = await PlatformSetting.find({
       $or: [
         { isPublic: true },
-        { key: { $in: ['SUPPORT_PHONE', 'WHATSAPP_NUMBER', 'SUPPORT_EMAIL', 'BUSINESS_ADDRESS', 'OPERATING_HOURS', 'COMPANY_NAME', 'BRAND_TAGLINE'] } },
+        { key: { $in: ['SUPPORT_PHONE', 'TOLL_FREE_PHONE', 'WHATSAPP_NUMBER', 'SUPPORT_EMAIL', 'BUSINESS_ADDRESS', 'OPERATING_HOURS', 'COMPANY_NAME', 'BRAND_TAGLINE'] } },
       ],
     }).lean();
 
@@ -158,14 +158,26 @@ app.get('/api/v1/settings/public', async (req, res, next) => {
       brandTagline: 'Commercial & Residential Exterior Wood Restoration Specialists',
     };
 
+    const legacyMap = {
+      SUPPORT_PHONE: ['(856) 666-8888', '856-666-8888'],
+      TOLL_FREE_PHONE: ['(866) 440-DECK'],
+      WHATSAPP_NUMBER: ['+1 (856) 555-0199', '(856) 555-0199'],
+      SUPPORT_EMAIL: ['support@deckestimator.com', 'info@deckrestorationplus.com'],
+      BUSINESS_ADDRESS: ['1452 Boardwalk Ave, Cherry Hill, NJ 08002'],
+      OPERATING_HOURS: ['Mon - Fri: 8:00 AM - 6:00 PM EST, Sat: 9:00 AM - 2:00 PM EST', 'Mon - Fri: 8:00 AM - 6:00 PM EST'],
+    };
+
     settings.forEach((s) => {
-      if (s.key === 'SUPPORT_PHONE' && s.value) channels.supportPhone = s.value;
-      if (s.key === 'WHATSAPP_NUMBER' && s.value) channels.whatsappNumber = s.value;
-      if (s.key === 'SUPPORT_EMAIL' && s.value) channels.supportEmail = s.value;
-      if (s.key === 'BUSINESS_ADDRESS' && s.value) channels.businessAddress = s.value;
-      if (s.key === 'OPERATING_HOURS' && s.value) channels.operatingHours = s.value;
-      if (s.key === 'COMPANY_NAME' && s.value) channels.companyName = s.value;
-      if (s.key === 'BRAND_TAGLINE' && s.value) channels.brandTagline = s.value;
+      const val = typeof s.value === 'string' ? s.value.trim() : s.value;
+      if (!val || (legacyMap[s.key] && legacyMap[s.key].includes(val))) return;
+      if (s.key === 'SUPPORT_PHONE') channels.supportPhone = val;
+      if (s.key === 'TOLL_FREE_PHONE') channels.tollFreePhone = val;
+      if (s.key === 'WHATSAPP_NUMBER') channels.whatsappNumber = val;
+      if (s.key === 'SUPPORT_EMAIL') channels.supportEmail = val;
+      if (s.key === 'BUSINESS_ADDRESS') channels.businessAddress = val;
+      if (s.key === 'OPERATING_HOURS') channels.operatingHours = val;
+      if (s.key === 'COMPANY_NAME') channels.companyName = val;
+      if (s.key === 'BRAND_TAGLINE') channels.brandTagline = val;
     });
 
     res.set('Cache-Control', 'no-cache, no-store, must-revalidate');

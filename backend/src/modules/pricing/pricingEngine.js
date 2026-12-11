@@ -485,12 +485,22 @@ function calculateRestorationEstimate(inp = {}, customCfg = null) {
     throw new BadRequestError('Total billable deck surface area must be greater than 0.');
   }
 
-  // F2 Classify the Job
+  // F2 Classify the Job (resolve woodKey early so Trex/Composite restrictions apply to calculations)
+  const woodKey = normKey(inp.wood || inp.woodSpecies || 'pt_pine');
+  const isTrex = woodKey.includes('trex') || woodKey.includes('composite');
+
   const rawServices = Array.isArray(inp.services)
     ? inp.services
     : (Array.isArray(inp.restorationScope) ? inp.restorationScope : ['cleaning']);
 
-  const S = new Set(rawServices.map((s) => normKey(s)));
+  const rawSet = new Set(rawServices.map((s) => normKey(s)));
+  const trexExcludedServices = isTrex
+    ? [...rawSet].filter((s) => !['cleaning', 'pressure_washing'].includes(s))
+    : [];
+  const allowedTrexServices = isTrex
+    ? [...rawSet].filter((s) => ['cleaning', 'pressure_washing'].includes(s))
+    : [...rawSet];
+  const S = new Set(isTrex && allowedTrexServices.length === 0 ? ['cleaning'] : allowedTrexServices);
   const stripping = S.has('paint_removal') || S.has('stain_stripping') || S.has('stripping') || S.has('deck_stripping');
   const sanding = S.has('sanding') || S.has('mechanical_sanding') || S.has('detail_sanding') || S.has('deck_sanding');
   const hasNoCoating = S.has('no_coating');
@@ -554,7 +564,6 @@ function calculateRestorationEstimate(inp = {}, customCfg = null) {
     }, 0);
 
   // F9 Wood Labour Adjustment (additive on base hours) - Includes Mahogany & Teak (Q2)
-  const woodKey = normKey(inp.wood || inp.woodSpecies || 'pt_pine');
   const woodMap = (cfg && cfg.wood) ? cfg.wood : (DEFAULT_PRICING_CONFIG?.wood || {});
   const woodData = (woodMap && (woodMap[woodKey] || woodMap.pt_pine)) || { pct: 0, label: 'Pressure-treated pine' };
   const woodPct = Number(woodData.pct || 0);
@@ -606,12 +615,8 @@ function calculateRestorationEstimate(inp = {}, customCfg = null) {
   const flags = [];
 
   // R1: Trex lock check
-  const isTrex = woodKey.includes('trex') || woodKey.includes('composite');
-  if (isTrex) {
-    const invalidServices = [...S].filter((s) => !['cleaning', 'pressure_washing'].includes(s));
-    if (invalidServices.length > 0) {
-      flags.push('trex_disallowed_services_excluded');
-    }
+  if (isTrex && trexExcludedServices.length > 0) {
+    flags.push('trex_disallowed_services_excluded');
   }
 
   // R2: Photo Review Trigger (Sanding or Paint Removal strictly)
@@ -683,7 +688,7 @@ function calculateRestorationEstimate(inp = {}, customCfg = null) {
     applyMinJobPrice: Boolean(inp.applyMinJobPrice),
     calculatedTotal,
     floorTotal,
-    total: inp.applyMinJobPrice ? floorTotal : floorTotal, // Retains spec benchmark while supporting applyMinJobPrice
+    total: inp.applyMinJobPrice ? floorTotal : calculatedTotal,
     low,
     high,
     lowCalculated,

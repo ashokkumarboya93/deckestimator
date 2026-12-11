@@ -7,7 +7,7 @@ const multer = require('multer');
 const path = require('path');
 const adminController = require('./admin.controller');
 const { authenticate } = require('../../middleware/authenticate');
-const { authorize } = require('../../middleware/authorize');
+const { authorize, requireAdminPermission } = require('../../middleware/authorize');
 const { ROLES } = require('../../shared/constants');
 
 // Multer storage for catalog image uploads
@@ -37,103 +37,103 @@ router.get('/dashboard/trend', adminController.getBusinessActivityTrend);
 router.get('/alerts/summary', adminController.getAlertsSummary);
 
 // 2. User Management & Moderation
-router.get('/users/search-recipients', adminController.searchRecipients);
-router.get('/users', adminController.listUsers);
-router.post('/users/bulk-delete', adminController.bulkDeleteUsers);
-router.get('/users/:id/export', adminController.exportSingleUserDossier);
-router.get('/users/:id', adminController.getUserProfile);
-router.patch('/users/:id/status', adminController.updateUserStatus);
-router.delete('/users/:id', adminController.softDeleteUser);
+router.get('/users/search-recipients', requireAdminPermission('settings'), adminController.searchRecipients);
+router.get('/users', requireAdminPermission('users'), adminController.listUsers);
+router.post('/users/bulk-delete', requireAdminPermission('users'), adminController.bulkDeleteUsers);
+router.get('/users/:id/export', requireAdminPermission('users'), adminController.exportSingleUserDossier);
+router.get('/users/:id', requireAdminPermission('users'), adminController.getUserProfile);
+router.patch('/users/:id/status', requireAdminPermission('users'), adminController.updateUserStatus);
+router.delete('/users/:id', requireAdminPermission('users'), adminController.softDeleteUser);
 
 // User Appeals & Requests
-router.get('/user-requests', adminController.getUserRequests);
-router.patch('/user-requests/:id/action', adminController.handleUserRequest);
+router.get('/user-requests', requireAdminPermission('users'), adminController.getUserRequests);
+router.patch('/user-requests/:id/action', requireAdminPermission('users'), adminController.handleUserRequest);
 
 // 3. Contractor Verifications & Documents
-router.get('/verifications', adminController.listVerifications);
-router.post('/verifications/bulk-delete', adminController.bulkDeleteVerifications);
-router.post('/verification-records/bulk-delete', adminController.bulkDeleteUserRecordsOnly);
-router.post('/verifications/:id/approve', adminController.approveContractorVerification);
-router.post('/verifications/:id/reject', adminController.rejectContractorVerification);
-router.get('/verifications/:contractorId/history', adminController.getVerificationHistory);
-router.get('/contractor-documents', adminController.listContractorDocuments);
-router.post('/contractor-documents/bulk-delete', adminController.bulkDeleteContractorDocuments);
-router.get('/contractor-documents/:id/file', adminController.downloadContractorDocument);
-router.get('/contractor-documents/:id/stream', adminController.downloadContractorDocument);
-router.patch('/contractor-documents/:id/review', adminController.reviewContractorDocument);
-router.patch('/contractor-documents/:id', adminController.reviewContractorDocument);
+router.get('/verifications', requireAdminPermission('verifications'), adminController.listVerifications);
+router.post('/verifications/bulk-delete', requireAdminPermission('verifications'), adminController.bulkDeleteVerifications);
+router.post('/verification-records/bulk-delete', requireAdminPermission('verifications'), adminController.bulkDeleteUserRecordsOnly);
+router.post('/verifications/:id/approve', requireAdminPermission('verifications'), adminController.approveContractorVerification);
+router.post('/verifications/:id/reject', requireAdminPermission('verifications'), adminController.rejectContractorVerification);
+router.get('/verifications/:contractorId/history', requireAdminPermission('verifications'), adminController.getVerificationHistory);
+router.get('/contractor-documents', requireAdminPermission('verifications'), adminController.listContractorDocuments);
+router.post('/contractor-documents/bulk-delete', requireAdminPermission('verifications'), adminController.bulkDeleteContractorDocuments);
+router.get('/contractor-documents/:id/file', requireAdminPermission('verifications'), adminController.downloadContractorDocument);
+router.get('/contractor-documents/:id/stream', requireAdminPermission('verifications'), adminController.downloadContractorDocument);
+router.patch('/contractor-documents/:id/review', requireAdminPermission('verifications'), adminController.reviewContractorDocument);
+router.patch('/contractor-documents/:id', requireAdminPermission('verifications'), adminController.reviewContractorDocument);
 
 // 4. Projects & Progress Tracking
-router.get('/projects', adminController.listProjects);
-router.get('/projects/:id', adminController.getProjectDetails);
-router.patch('/projects/:id/progress', adminController.updateProjectProgress);
-router.delete('/projects/:id', adminController.deleteProject);
-router.post('/projects/bulk-delete', adminController.bulkDeleteProjects);
-router.get('/projects/export', adminController.exportProjects);
-router.get('/projects/:id/export', adminController.exportSingleProjectDossier);
+router.get('/projects', requireAdminPermission('projects'), adminController.listProjects);
+router.get('/projects/:id', requireAdminPermission('projects'), adminController.getProjectDetails);
+router.patch('/projects/:id/progress', requireAdminPermission('projects'), adminController.updateProjectProgress);
+router.delete('/projects/:id', requireAdminPermission('projects'), adminController.deleteProject);
+router.post('/projects/bulk-delete', requireAdminPermission('projects'), adminController.bulkDeleteProjects);
+router.get('/projects/export', requireAdminPermission('projects'), adminController.exportProjects);
+router.get('/projects/:id/export', requireAdminPermission('projects'), adminController.exportSingleProjectDossier);
 
 // 5. Lead Management (4 Tabs & Auto Hot Priority)
-router.get('/leads', adminController.listLeads);
-router.delete('/leads/:id', adminController.deleteLead);
-router.get('/leads/export', adminController.exportLeads);
-router.get('/leads/:id/export', adminController.exportSingleLeadDossier);
-router.get('/leads/:id', adminController.getLeadDetails);
+router.get('/leads', requireAdminPermission('leads'), adminController.listLeads);
+router.delete('/leads/:id', requireAdminPermission('leads'), adminController.deleteLead);
+router.get('/leads/export', requireAdminPermission('leads'), adminController.exportLeads);
+router.get('/leads/:id/export', requireAdminPermission('leads'), adminController.exportSingleLeadDossier);
+router.get('/leads/:id', requireAdminPermission('leads'), adminController.getLeadDetails);
 
 // 6. Estimator Configuration (Fields & Dependencies)
-router.get('/estimator-config/fields', adminController.listEstimatorFields);
-router.post('/estimator-config/fields', adminController.saveEstimatorField);
-router.put('/estimator-config/fields/:id', adminController.saveEstimatorField);
-router.delete('/estimator-config/fields/:id', adminController.deleteEstimatorField);
-router.get('/estimator-config/dependencies', adminController.listEstimatorDependencies);
-router.post('/estimator-config/dependencies', adminController.saveEstimatorDependency);
-router.put('/estimator-config/dependencies/:id', adminController.saveEstimatorDependency);
-router.delete('/estimator-config/dependencies/:id', adminController.deleteEstimatorDependency);
+router.get('/estimator-config/fields', requireAdminPermission('pricing'), adminController.listEstimatorFields);
+router.post('/estimator-config/fields', requireAdminPermission('pricing'), adminController.saveEstimatorField);
+router.put('/estimator-config/fields/:id', requireAdminPermission('pricing'), adminController.saveEstimatorField);
+router.delete('/estimator-config/fields/:id', requireAdminPermission('pricing'), adminController.deleteEstimatorField);
+router.get('/estimator-config/dependencies', requireAdminPermission('pricing'), adminController.listEstimatorDependencies);
+router.post('/estimator-config/dependencies', requireAdminPermission('pricing'), adminController.saveEstimatorDependency);
+router.put('/estimator-config/dependencies/:id', requireAdminPermission('pricing'), adminController.saveEstimatorDependency);
+router.delete('/estimator-config/dependencies/:id', requireAdminPermission('pricing'), adminController.deleteEstimatorDependency);
 
 // 7. Catalog Management (Materials, Products, Substrates, Services, Coverage Rates)
-router.get('/catalog/overview', adminController.getCatalogOverview);
-router.get('/catalog/materials', adminController.listCatalogMaterials);
-router.post('/catalog/materials', adminController.saveCatalogMaterial);
-router.put('/catalog/materials/:id', adminController.saveCatalogMaterial);
-router.get('/catalog/products', adminController.listCatalogProducts);
-router.post('/catalog/products', adminController.saveCatalogProduct);
-router.put('/catalog/products/:id', adminController.saveCatalogProduct);
-router.get('/catalog/substrates', adminController.listCatalogSubstrates);
-router.post('/catalog/substrates', adminController.saveCatalogSubstrate);
-router.put('/catalog/substrates/:id', adminController.saveCatalogSubstrate);
-router.get('/catalog/services', adminController.listCatalogServices);
-router.post('/catalog/services', adminController.saveCatalogService);
-router.put('/catalog/services/:id', adminController.saveCatalogService);
-router.get('/catalog/coverage-rates', adminController.listCatalogCoverageRates);
-router.post('/catalog/coverage-rates', adminController.saveCatalogCoverageRate);
-router.put('/catalog/coverage-rates/:id', adminController.saveCatalogCoverageRate);
-router.post('/catalog/upload-image', upload.single('image'), adminController.uploadCatalogImage);
+router.get('/catalog/overview', requireAdminPermission('pricing'), adminController.getCatalogOverview);
+router.get('/catalog/materials', requireAdminPermission('pricing'), adminController.listCatalogMaterials);
+router.post('/catalog/materials', requireAdminPermission('pricing'), adminController.saveCatalogMaterial);
+router.put('/catalog/materials/:id', requireAdminPermission('pricing'), adminController.saveCatalogMaterial);
+router.get('/catalog/products', requireAdminPermission('pricing'), adminController.listCatalogProducts);
+router.post('/catalog/products', requireAdminPermission('pricing'), adminController.saveCatalogProduct);
+router.put('/catalog/products/:id', requireAdminPermission('pricing'), adminController.saveCatalogProduct);
+router.get('/catalog/substrates', requireAdminPermission('pricing'), adminController.listCatalogSubstrates);
+router.post('/catalog/substrates', requireAdminPermission('pricing'), adminController.saveCatalogSubstrate);
+router.put('/catalog/substrates/:id', requireAdminPermission('pricing'), adminController.saveCatalogSubstrate);
+router.get('/catalog/services', requireAdminPermission('pricing'), adminController.listCatalogServices);
+router.post('/catalog/services', requireAdminPermission('pricing'), adminController.saveCatalogService);
+router.put('/catalog/services/:id', requireAdminPermission('pricing'), adminController.saveCatalogService);
+router.get('/catalog/coverage-rates', requireAdminPermission('pricing'), adminController.listCatalogCoverageRates);
+router.post('/catalog/coverage-rates', requireAdminPermission('pricing'), adminController.saveCatalogCoverageRate);
+router.put('/catalog/coverage-rates/:id', requireAdminPermission('pricing'), adminController.saveCatalogCoverageRate);
+router.post('/catalog/upload-image', requireAdminPermission('pricing'), upload.single('image'), adminController.uploadCatalogImage);
 
 // 8. Pricing Management
-router.get('/pricing', adminController.getPricingConfig);
-router.put('/pricing', adminController.updatePricingConfig);
+router.get('/pricing', requireAdminPermission('pricing'), adminController.getPricingConfig);
+router.put('/pricing', requireAdminPermission('pricing'), adminController.updatePricingConfig);
 
 // 9. Discounts Management
-router.get('/discounts', adminController.getDiscountsOverview);
-router.put('/discounts/default', adminController.updateDefaultContractorDiscount);
-router.put('/discounts/contractors/:contractorId', adminController.setContractorIndividualDiscount);
-router.post('/discounts/contractors/:contractorId/reset', adminController.resetContractorIndividualDiscount);
-router.delete('/discounts/contractors/:contractorId', adminController.resetContractorIndividualDiscount);
+router.get('/discounts', requireAdminPermission('pricing'), adminController.getDiscountsOverview);
+router.put('/discounts/default', requireAdminPermission('pricing'), adminController.updateDefaultContractorDiscount);
+router.put('/discounts/contractors/:contractorId', requireAdminPermission('pricing'), adminController.setContractorIndividualDiscount);
+router.post('/discounts/contractors/:contractorId/reset', requireAdminPermission('pricing'), adminController.resetContractorIndividualDiscount);
+router.delete('/discounts/contractors/:contractorId', requireAdminPermission('pricing'), adminController.resetContractorIndividualDiscount);
 
 // 10. System Settings & Information
-router.get('/settings', adminController.getSystemSettings);
-router.put('/settings', adminController.updateSystemSettings);
+router.get('/settings', requireAdminPermission('settings'), adminController.getSystemSettings);
+router.put('/settings', requireAdminPermission('settings'), adminController.updateSystemSettings);
 
 // Targeted Notifications Dispatcher
-router.post('/notifications/dispatch', adminController.dispatchNotification);
-router.get('/notifications/history', adminController.getNotificationHistory);
+router.post('/notifications/dispatch', requireAdminPermission('settings'), adminController.dispatchNotification);
+router.get('/notifications/history', requireAdminPermission('settings'), adminController.getNotificationHistory);
 
 // 11. Permissions Matrix
-router.get('/permissions', adminController.getPermissionsMatrix);
-router.put('/permissions', adminController.savePermissionsMatrix);
+router.get('/permissions', requireAdminPermission('settings'), adminController.getPermissionsMatrix);
+router.put('/permissions', requireAdminPermission('settings'), adminController.savePermissionsMatrix);
 
 // 12. Reports & Analytics
-router.get('/reports/export', adminController.exportReports);
-router.get('/reports', adminController.getReportsAnalytics);
+router.get('/reports/export', requireAdminPermission('reports'), adminController.exportReports);
+router.get('/reports', requireAdminPermission('reports'), adminController.getReportsAnalytics);
 
 // 13. Admin Profile & Hierarchy
 router.get('/profile', adminController.getAdminProfile);

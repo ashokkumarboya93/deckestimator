@@ -1180,7 +1180,7 @@ export default function ContractorDashboardPage() {
               <strong className="contractor-contact-val" style={{ color: '#0F172A', fontSize: '12px' }}>
                 {contactChannels.businessAddress || '152 Indian Mills Road, Unit #B, Shamong, NJ 08088'}
               </strong>
-              <span className="contractor-contact-sub">{contactChannels.operatingHours || 'Mon - Fri: 8:00 AM - 6:00 PM EST'}</span>
+              <span className="contractor-contact-sub">{contactChannels.operatingHours || 'Mon-Fri, 8:00 AM - 5:00 PM ET'}</span>
               <div style={{ marginTop: '8px' }}>
                 <span style={{ fontSize: '10px', color: '#15803D', fontWeight: '700', backgroundColor: '#DCFCE7', padding: '2px 6px', borderRadius: '4px', border: '1px solid #BBF7D0' }}>
                   Central Office

@@ -430,7 +430,7 @@ export function RegistrationForm() {
               value={formData.phone}
               onChange={handleChange}
               onBlur={handleBlur}
-              placeholder="e.g. (856) 555-0199"
+              placeholder="e.g. (609) 268-3436"
               style={styles.input}
               className="auth-input"
               disabled={submitting}

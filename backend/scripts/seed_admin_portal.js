@@ -43,13 +43,9 @@ async function seed() {
       accountStatus: 'active',
       phone: '+1 555 123 4567',
     });
-    console.log('Created admin account: admin@deckestimator.com / Admin@123456');
+    console.log('Created admin account: admin@deckestimator.com (seed default password applied)');
   } else {
-    admin.passwordHash = await User.hashPassword('Admin@123456');
-    admin.accountStatus = 'active';
-    admin.phone = admin.phone || '+1 555 123 4567';
-    await admin.save();
-    console.log('Admin account ready: admin@deckestimator.com / Admin@123456');
+    console.log('Existing admin account preserved (password not overwritten).');
   }
 
   // 2. Fetch or create Customers & Contractors

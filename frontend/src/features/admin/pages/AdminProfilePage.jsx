@@ -484,7 +484,7 @@ export default function AdminProfilePage() {
                   type="text"
                   value={profile.phone}
                   onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                  placeholder="(856) 555-0199"
+                  placeholder="(609) 268-3436"
                   style={styles.input}
                 />
               </div>
@@ -645,7 +645,7 @@ export default function AdminProfilePage() {
                 <label style={styles.subInputLabel}>Phone (Optional)</label>
                 <input
                   type="text"
-                  placeholder="(856) 555-0199"
+                  placeholder="(609) 268-3436"
                   value={newChildAdmin.phone}
                   onChange={(e) => setNewChildAdmin({ ...newChildAdmin, phone: e.target.value })}
                   style={styles.inputSmall}

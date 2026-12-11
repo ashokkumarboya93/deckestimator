@@ -422,7 +422,7 @@ export default function AdminVerificationProgressPage() {
       setDocError(null);
       try {
         const token = getStoredToken();
-        const fileUrl = `${BASE_URL}/admin/contractor-documents/${docId}/file?token=${encodeURIComponent(token || '')}`;
+        const fileUrl = `${BASE_URL}/admin/contractor-documents/${docId}/file`;
         const res = await fetch(fileUrl, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
@@ -2443,8 +2443,7 @@ export default function AdminVerificationProgressPage() {
       {/* CONTRACTOR DOCUMENT VIEWER MODAL WITH REAL AUTHENTICATED PREVIEW */}
       {viewingDocModal && (() => {
         const docId = viewingDocModal._id || viewingDocModal.id;
-        const fallbackUrl = `${BASE_URL}/admin/contractor-documents/${docId}/file?token=${encodeURIComponent(getStoredToken() || '')}`;
-        const previewSrc = docBlobUrl || fallbackUrl;
+        const previewSrc = docBlobUrl || '';
         const isImg = (viewingDocModal.mimeType || '').includes('image') || /\.(jpg|jpeg|png|webp|gif)$/i.test(viewingDocModal.originalFileName || '');
         const isPdf = (viewingDocModal.mimeType || '').includes('pdf') || /\.pdf$/i.test(viewingDocModal.originalFileName || '');
 

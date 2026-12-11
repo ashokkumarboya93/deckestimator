@@ -1847,10 +1847,12 @@ export default function ContractorProjectsPage() {
 
 const styles = {
   pageContainer: {
+    width: '100%',
     maxWidth: '1360px',
     margin: '0 auto',
     padding: '24px 20px 60px 20px',
     fontFamily: "'Inter', sans-serif",
+    boxSizing: 'border-box',
   },
   heroBanner: {
     borderRadius: '14px',

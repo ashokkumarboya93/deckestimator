@@ -3305,6 +3305,7 @@ const SETTINGS_KEY_MAP = {
   platformLogoUrl: 'PLATFORM_LOGO_URL',
   supportEmail: 'SUPPORT_EMAIL',
   supportPhone: 'SUPPORT_PHONE',
+  tollFreePhone: 'TOLL_FREE_PHONE',
   whatsappNumber: 'WHATSAPP_NUMBER',
   businessAddress: 'BUSINESS_ADDRESS',
   operatingHours: 'OPERATING_HOURS',
@@ -3317,6 +3318,33 @@ const SETTINGS_KEY_MAP = {
   enforceMFAForAdmins: 'ENFORCE_MFA_FOR_ADMINS',
 };
 const SETTINGS_REV_MAP = Object.fromEntries(Object.entries(SETTINGS_KEY_MAP).map(([k, v]) => [v, k]));
+
+const LEGACY_CONTACT_UPGRADES = {
+  SUPPORT_EMAIL: {
+    legacyValues: ['support@deckestimator.com', 'info@deckrestorationplus.com'],
+    nextValue: 'support@deckestimatorplus.com',
+  },
+  SUPPORT_PHONE: {
+    legacyValues: ['(856) 666-8888', '856-666-8888'],
+    nextValue: '(609) 268-3436',
+  },
+  TOLL_FREE_PHONE: {
+    legacyValues: ['(866) 440-DECK'],
+    nextValue: '(866) 440-DECK / (866) 440-3325',
+  },
+  WHATSAPP_NUMBER: {
+    legacyValues: ['+1 (856) 555-0199', '(856) 555-0199'],
+    nextValue: '(609) 351-6117',
+  },
+  BUSINESS_ADDRESS: {
+    legacyValues: ['1452 Boardwalk Ave, Cherry Hill, NJ 08002'],
+    nextValue: '152 Indian Mills Road, Unit #B, Shamong, NJ 08088',
+  },
+  OPERATING_HOURS: {
+    legacyValues: ['Mon - Fri: 8:00 AM - 6:00 PM EST, Sat: 9:00 AM - 2:00 PM EST', 'Mon - Fri: 8:00 AM - 6:00 PM EST'],
+    nextValue: 'Mon-Fri, 8:00 AM - 5:00 PM ET',
+  },
+};
 
 async function getSystemSettings() {
   const settings = await PlatformSetting.find().sort({ category: 1, key: 1 });
@@ -3331,6 +3359,7 @@ async function getSystemSettings() {
     platformLogoUrl: '',
     supportEmail: 'support@deckestimatorplus.com',
     supportPhone: '(609) 268-3436',
+    tollFreePhone: '(866) 440-DECK / (866) 440-3325',
     whatsappNumber: '(609) 351-6117',
     businessAddress: '152 Indian Mills Road, Unit #B, Shamong, NJ 08088',
     operatingHours: 'Mon-Fri, 8:00 AM - 5:00 PM ET',
@@ -3343,15 +3372,25 @@ async function getSystemSettings() {
     enforceMFAForAdmins: false,
   };
 
+  const legacyUpdates = [];
   settings.forEach((s) => {
+    let val = s.value;
+    const upgrade = LEGACY_CONTACT_UPGRADES[s.key];
+    if (upgrade && typeof val === 'string' && upgrade.legacyValues.includes(val.trim())) {
+      val = upgrade.nextValue;
+      legacyUpdates.push(PlatformSetting.updateOne({ _id: s._id }, { $set: { value: val } }).catch(() => {}));
+    }
     if (byCategory[s.category]) {
-      byCategory[s.category][s.key] = s.value;
+      byCategory[s.category][s.key] = val;
     }
     const camel = SETTINGS_REV_MAP[s.key];
     if (camel) {
-      flatSettings[camel] = s.value;
+      flatSettings[camel] = val;
     }
   });
+  if (legacyUpdates.length > 0) {
+    Promise.all(legacyUpdates).catch(() => {});
+  }
 
   const dbState = mongoose.connection.readyState === 1 ? 'Connected' : 'Connecting';
 
@@ -4305,7 +4344,10 @@ async function createChildAdmin(currentUser, { fullName, name, email, phone, pas
   if (existing) throw new BadRequestError('An account with this email address already exists.');
 
   const adminName = (fullName || name || '').trim() || 'Deck Pro Administrator';
-  const plainPassword = password || 'DeckAdmin2026!';
+  if (!password || String(password).trim().length < 8) {
+    throw new BadRequestError('An initial password of at least 8 characters is required to provision a child administrator.');
+  }
+  const plainPassword = String(password).trim();
   const passwordHash = await User.hashPassword(plainPassword);
 
   const defaultPerms = ['users', 'verifications', 'leads', 'projects', 'pricing', 'reports', 'settings'];

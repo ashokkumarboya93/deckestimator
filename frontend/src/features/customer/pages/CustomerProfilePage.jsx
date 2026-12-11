@@ -891,10 +891,12 @@ export default function CustomerProfilePage() {
 
 const styles = {
   container: {
+    width: '100%',
     maxWidth: '980px',
     margin: '0 auto',
     padding: '14px 18px 28px 18px',
     fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
+    boxSizing: 'border-box',
   },
   topSaveBtn: {
     display: 'inline-flex',

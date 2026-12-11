@@ -326,7 +326,7 @@ export default function ContractorSupportPage() {
                     WhatsApp: {contact.whatsappNumber}
                   </a>
                 )}
-                <span style={styles.contactSubText}>{contact.operatingHours || 'Mon – Fri: 8:00 AM – 6:00 PM EST'}</span>
+                <span style={styles.contactSubText}>{contact.operatingHours || 'Mon-Fri, 8:00 AM - 5:00 PM ET'}</span>
               </div>
             </div>
           </div>

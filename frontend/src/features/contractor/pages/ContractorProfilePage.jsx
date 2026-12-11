@@ -720,7 +720,7 @@ export default function ContractorProfilePage() {
                 type="tel"
                 value={personalPhone}
                 onChange={(e) => setPersonalPhone(e.target.value)}
-                placeholder="(856) 555-0199"
+                placeholder="(609) 268-3436"
                 style={styles.input}
               />
             </div>

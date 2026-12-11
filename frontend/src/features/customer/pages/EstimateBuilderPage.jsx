@@ -431,10 +431,12 @@ export default function EstimateBuilderPage() {
 
 const styles = {
   container: {
+    width: '100%',
     maxWidth: '1200px',
     margin: '0 auto',
     padding: '24px 20px 60px',
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    boxSizing: 'border-box',
   },
   centerBox: {
     padding: '60px',

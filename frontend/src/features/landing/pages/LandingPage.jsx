@@ -1999,7 +1999,7 @@ export default function LandingPage() {
                 </svg>
               </span>
               <span style={styles.footerContactText}>
-                152 Indian Mills Road Unit #B<br />
+                152 Indian Mills Road, Unit #B<br />
                 Shamong, NJ 08088
               </span>
             </div>
@@ -2011,7 +2011,7 @@ export default function LandingPage() {
                 </svg>
               </span>
               <a href="tel:+18664403325" style={styles.footerContactLink} className="drp-footer-link">
-                Main Office: (866) 440-DECK
+                Toll-Free: (866) 440-DECK / (866) 440-3325
               </a>
             </div>
 
@@ -2022,7 +2022,24 @@ export default function LandingPage() {
                 </svg>
               </span>
               <a href="tel:+16092683436" style={styles.footerContactLink} className="drp-footer-link">
-                Shamong: (609) 268-3436
+                Office: (609) 268-3436
+              </a>
+            </div>
+
+            <div style={styles.footerContactRow}>
+              <span style={styles.footerContactIcon}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                </svg>
+              </span>
+              <a
+                href="https://wa.me/16093516117"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={styles.footerContactLink}
+                className="drp-footer-link"
+              >
+                WhatsApp: (609) 351-6117
               </a>
             </div>
 
@@ -2034,11 +2051,11 @@ export default function LandingPage() {
                 </svg>
               </span>
               <a
-                href="mailto:info@deckrestorationplus.com?subject=Website%20Inquiry"
+                href="mailto:support@deckestimatorplus.com?subject=Website%20Inquiry"
                 style={{ ...styles.footerContactLink, wordBreak: 'break-word' }}
                 className="drp-footer-link"
               >
-                info@deckrestorationplus.com
+                support@deckestimatorplus.com
               </a>
             </div>
 
