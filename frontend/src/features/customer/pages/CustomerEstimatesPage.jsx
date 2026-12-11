@@ -935,30 +935,31 @@ export default function CustomerEstimatesPage() {
           <div style={{ padding: '8px' }}>
             <SkeletonTable rows={5} columns={6} />
           </div>
-        ) : filteredEstimates.length === 0 ? (
-          <div style={styles.emptyBox}>
-            <div style={styles.emptyIconCircle}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-            </div>
-            <h3 style={styles.emptyTitle}>No Projects Found</h3>
-            <p style={styles.emptySubtitle}>
-              {searchTerm || statusFilter !== 'ALL'
-                ? 'No estimates match your search or filter. Try clearing your filters.'
-                : 'You have not created any deck restoration estimates yet. Calculate guaranteed pricing now.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/customer/decks/new')}
-              style={styles.emptyActionBtn}
-            >
-              + Create First Estimate
-            </button>
-          </div>
         ) : isMobile ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '10px' }}>
+          filteredEstimates.length === 0 ? (
+            <div style={styles.emptyBox}>
+              <div style={styles.emptyIconCircle}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </div>
+              <h3 style={styles.emptyTitle}>No Projects Found</h3>
+              <p style={styles.emptySubtitle}>
+                {searchTerm || statusFilter !== 'ALL'
+                  ? 'No estimates match your search or filter. Try clearing your filters.'
+                  : 'You have not created any deck restoration estimates yet. Calculate guaranteed pricing now.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/customer/decks/new')}
+                style={styles.emptyActionBtn}
+              >
+                + Create First Estimate
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '10px' }}>
             {paginatedEstimates.map((est) => {
               const estId = est._id || est.id;
               const isRowSelected = selectedIds.includes(estId);
@@ -1173,7 +1174,8 @@ export default function CustomerEstimatesPage() {
                 </div>
               );
             })}
-          </div>
+            </div>
+          )
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={styles.table}>
@@ -1189,6 +1191,7 @@ export default function CustomerEstimatesPage() {
                       onChange={handleSelectAll}
                       style={styles.checkboxInput}
                       aria-label="Select all estimates"
+                      disabled={filteredEstimates.length === 0}
                     />
                   </th>
                   <th style={styles.tableHeadCell}>Project Name</th>
@@ -1201,7 +1204,34 @@ export default function CustomerEstimatesPage() {
                 </tr>
               </thead>
               <tbody>
-                {paginatedEstimates.map((est, idx) => {
+                {filteredEstimates.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} style={{ textAlign: 'center', padding: '48px 24px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={styles.emptyIconCircle}>
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                          </svg>
+                        </div>
+                        <h3 style={styles.emptyTitle}>No Projects Found</h3>
+                        <p style={styles.emptySubtitle}>
+                          {searchTerm || statusFilter !== 'ALL'
+                            ? 'No estimates match your search or filter. Try clearing your filters.'
+                            : 'You have not created any deck restoration estimates yet. Calculate guaranteed pricing now.'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => navigate('/customer/decks/new')}
+                          style={styles.emptyActionBtn}
+                        >
+                          + Create First Estimate
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedEstimates.map((est, idx) => {
                   const estId = est._id || est.id;
                   const isRowSelected = selectedIds.includes(estId);
                   const thumb = DEFAULT_THUMBS[idx % DEFAULT_THUMBS.length];
@@ -1339,7 +1369,8 @@ export default function CustomerEstimatesPage() {
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
@@ -1952,10 +1983,12 @@ export default function CustomerEstimatesPage() {
 // -------------------------------------------------------------
 const styles = {
   pageContainer: {
+    width: '100%',
     maxWidth: '1420px',
     margin: '0 auto',
     padding: '16px 24px 60px 24px',
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    boxSizing: 'border-box',
   },
 
   checkboxInput: {

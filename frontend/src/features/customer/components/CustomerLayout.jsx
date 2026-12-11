@@ -1344,8 +1344,10 @@ const styles = {
   },
   pageContent: {
     flex: 1,
+    width: '100%',
     minHeight: 'calc(100vh - 65px)',
     backgroundColor: '#f8fafc',
+    boxSizing: 'border-box',
   },
   modalOverlay: {
     position: 'fixed',

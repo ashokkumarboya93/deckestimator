@@ -235,9 +235,11 @@ export default function DeckDetailPage() {
 
 const styles = {
   container: {
+    width: '100%',
     maxWidth: '1050px',
     margin: '30px auto',
     padding: '0 20px',
+    boxSizing: 'border-box',
   },
   loadingBox: {
     textAlign: 'center',
