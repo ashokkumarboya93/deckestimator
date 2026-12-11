@@ -269,8 +269,6 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const cleanWhatsappNumber = (settings.whatsappNumber || '').replace(/[^0-9]/g, '');
-
   const filteredHistory = notifHistory.filter((h) => {
     if (!historySearch.trim()) return true;
     const term = historySearch.toLowerCase();
@@ -841,43 +839,40 @@ export default function AdminSettingsPage() {
             <div style={styles.formGrid}>
               {/* Field 1: Support Phone */}
               <div style={styles.formGroup}>
-                <label style={styles.inputLabel}>OFFICIAL SUPPORT PHONE</label>
+                <label style={styles.inputLabel}>OFFICIAL OFFICE PHONE</label>
                 <input
                   type="text"
                   value={settings.supportPhone || ''}
                   onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
                   style={styles.input}
-                  placeholder="(856) 666-8888"
+                  placeholder="(609) 268-3436"
                 />
                 <span style={styles.fieldHint}>Displayed in footers, direct quote assistance, and phone headers.</span>
+              </div>
+
+              {/* Field 1b: Toll-Free Phone */}
+              <div style={styles.formGroup}>
+                <label style={styles.inputLabel}>OFFICIAL TOLL-FREE NUMBER</label>
+                <input
+                  type="text"
+                  value={settings.tollFreePhone || ''}
+                  onChange={(e) => setSettings({ ...settings, tollFreePhone: e.target.value })}
+                  style={styles.input}
+                  placeholder="(866) 440-DECK / (866) 440-3325"
+                />
+                <span style={styles.fieldHint}>Primary toll-free support number across portals and exports.</span>
               </div>
 
               {/* Field 2: WhatsApp Number */}
               <div style={styles.formGroup}>
                 <label style={styles.inputLabel}>OFFICIAL WHATSAPP BUSINESS NUMBER</label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    value={settings.whatsappNumber || ''}
-                    onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
-                    style={styles.input}
-                    placeholder="+1 (856) 555-0199"
-                  />
-                  {cleanWhatsappNumber && (
-                    <a
-                      href={`https://wa.me/${cleanWhatsappNumber}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={styles.whatsappTestBtn}
-                      title="Test Click-to-Chat on WhatsApp"
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                      </svg>
-                      Test
-                    </a>
-                  )}
-                </div>
+                <input
+                  type="text"
+                  value={settings.whatsappNumber || ''}
+                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                  style={styles.input}
+                  placeholder="(609) 351-6117"
+                />
                 <span style={styles.fieldHint}>Powers one-click chat on customer help desk and contractor reachout.</span>
               </div>
 
@@ -889,7 +884,7 @@ export default function AdminSettingsPage() {
                   value={settings.supportEmail || ''}
                   onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
                   style={styles.input}
-                  placeholder="support@deckestimator.com"
+                  placeholder="support@deckestimatorplus.com"
                 />
                 <span style={styles.fieldHint}>Main recipient inbox for customer inquiries and contractor requests.</span>
               </div>
@@ -902,7 +897,7 @@ export default function AdminSettingsPage() {
                   value={settings.operatingHours || ''}
                   onChange={(e) => setSettings({ ...settings, operatingHours: e.target.value })}
                   style={styles.input}
-                  placeholder="Mon - Fri: 8:00 AM - 6:00 PM EST, Sat: 9:00 AM - 2:00 PM EST"
+                  placeholder="Mon-Fri, 8:00 AM - 5:00 PM ET"
                 />
                 <span style={styles.fieldHint}>Shown in office contact cards and schedule banners.</span>
               </div>
@@ -916,33 +911,9 @@ export default function AdminSettingsPage() {
                 value={settings.businessAddress || ''}
                 onChange={(e) => setSettings({ ...settings, businessAddress: e.target.value })}
                 style={styles.textarea}
-                placeholder="1452 Boardwalk Ave, Cherry Hill, NJ 08002"
+                placeholder="152 Indian Mills Road, Unit #B, Shamong, NJ 08088"
               />
               <span style={styles.fieldHint}>Links directly to Google Maps navigation in desktop and mobile footers.</span>
-            </div>
-
-            {/* Field 6 & 7: Company Name and Tagline */}
-            <div style={{ ...styles.formGrid, marginTop: '18px' }}>
-              <div style={styles.formGroup}>
-                <label style={styles.inputLabel}>COMPANY / BRAND NAME</label>
-                <input
-                  type="text"
-                  value={settings.companyName || ''}
-                  onChange={(e) => setSettings({ ...settings, companyName: e.target.value })}
-                  style={styles.input}
-                  placeholder="Deck Restoration Plus"
-                />
-              </div>
-              <div style={styles.formGroup}>
-                <label style={styles.inputLabel}>BRAND TAGLINE</label>
-                <input
-                  type="text"
-                  value={settings.brandTagline || ''}
-                  onChange={(e) => setSettings({ ...settings, brandTagline: e.target.value })}
-                  style={styles.input}
-                  placeholder="Commercial & Residential Exterior Wood Restoration Specialists"
-                />
-              </div>
             </div>
 
             {/* Bottom Save Button with Exact Requested Label */}
