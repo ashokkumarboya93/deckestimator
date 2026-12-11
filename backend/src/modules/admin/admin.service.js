@@ -4344,7 +4344,10 @@ async function createChildAdmin(currentUser, { fullName, name, email, phone, pas
   if (existing) throw new BadRequestError('An account with this email address already exists.');
 
   const adminName = (fullName || name || '').trim() || 'Deck Pro Administrator';
-  const plainPassword = password || 'DeckAdmin2026!';
+  if (!password || String(password).trim().length < 8) {
+    throw new BadRequestError('An initial password of at least 8 characters is required to provision a child administrator.');
+  }
+  const plainPassword = String(password).trim();
   const passwordHash = await User.hashPassword(plainPassword);
 
   const defaultPerms = ['users', 'verifications', 'leads', 'projects', 'pricing', 'reports', 'settings'];

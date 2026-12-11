@@ -55,8 +55,6 @@ async function authenticate(req, res, next) {
       token = authHeader.split(' ')[1];
     } else if (req.cookies && req.cookies.token) {
       token = req.cookies.token;
-    } else if (req.query && req.query.token) {
-      token = req.query.token;
     }
 
     if (!token) {
@@ -75,7 +73,7 @@ async function authenticate(req, res, next) {
     let user = getCachedAuthUser(decoded.id);
     if (!user) {
       user = await User.findById(decoded.id)
-        .select('accountStatus role email fullName phone createdAt')
+        .select('accountStatus role email fullName phone createdAt isParentAdmin adminPermissions')
         .lean();
       if (user) {
         setCachedAuthUser(user);
@@ -119,6 +117,8 @@ async function authenticate(req, res, next) {
       fullName: user.fullName || '',
       phone: user.phone || '',
       createdAt: user.createdAt || null,
+      isParentAdmin: Boolean(user.isParentAdmin),
+      adminPermissions: Array.isArray(user.adminPermissions) ? user.adminPermissions : [],
     };
 
     next();
@@ -159,8 +159,6 @@ async function optionalAuth(req, res, next) {
       token = authHeader.split(' ')[1];
     } else if (req.cookies && req.cookies.token) {
       token = req.cookies.token;
-    } else if (req.query && req.query.token) {
-      token = req.query.token;
     }
 
     if (token) {

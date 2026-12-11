@@ -19,13 +19,14 @@ const registerSchema = {
       'string.email': 'Please enter a valid email address',
     }),
     password: Joi.string()
-      .min(2)
+      .min(8)
       .max(128)
       .pattern(/[A-Z]/, 'uppercase')
       .pattern(/[0-9]/, 'number')
       .required()
       .messages({
         'string.empty': 'Password is required',
+        'string.min': 'Password must be at least 8 characters long',
         'string.pattern.name': 'Password must contain at least one uppercase letter (Caps) and at least one number',
         'string.pattern.base': 'Password must contain at least one uppercase letter (Caps) and at least one number',
       }),

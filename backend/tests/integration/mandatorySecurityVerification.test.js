@@ -301,83 +301,37 @@ describe('Mandatory 9 Pillars Verification Suite', () => {
   });
 
   // ----------------------------------------------------
-  // PILLAR 7: Password Recovery (Forgot & Reset Password)
+  // PILLAR 7: Password Reset Disabled & Strong Signup Policy
   // ----------------------------------------------------
-  describe('Pillar 7: Password Recovery Workflow', () => {
-    it('POST /auth/forgot-password should generate reset token for registered email', async () => {
-      const res = await fetch(`${baseUrl}/auth/forgot-password`, {
+  describe('Pillar 7: Password Policy & Static Reset Notice', () => {
+    it('POST /auth/forgot-password and /auth/reset-password should be disabled (404)', async () => {
+      const forgotRes = await fetch(`${baseUrl}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: testEmail }),
       });
+      assert.equal(forgotRes.status, 404);
 
-      const body = await res.json();
-      assert.equal(res.status, 200);
-      assert.equal(body.success, true);
-      assert.ok(body.message);
-
-      // In development mode, the reset token is returned in data for convenience/testing
-      assert.ok(body.data.resetToken, 'Reset token should be generated');
-      generatedResetToken = body.data.resetToken;
-
-      // Verify in DB that reset token is stored as SHA256 hash
-      const dbUser = await User.findOne({ email: testEmail }).select('+passwordResetToken +passwordResetExpires');
-      assert.ok(dbUser.passwordResetToken, 'Token hash must be stored');
-      assert.notEqual(dbUser.passwordResetToken, generatedResetToken, 'Token must be SHA256 hashed in DB');
-      assert.ok(dbUser.passwordResetExpires > new Date(), 'Expiry must be in the future');
+      const resetRes = await fetch(`${baseUrl}/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: 'any', email: testEmail, newPassword: updatedPassword }),
+      });
+      assert.equal(resetRes.status, 404);
     });
 
-    it('POST /auth/reset-password should reset password with valid token', async () => {
-      const res = await fetch(`${baseUrl}/auth/reset-password`, {
+    it('POST /auth/register should reject weak passwords shorter than 8 characters', async () => {
+      const res = await fetch(`${baseUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          token: generatedResetToken,
-          newPassword: updatedPassword,
-          confirmPassword: updatedPassword,
+          fullName: 'Weak Password User',
+          email: `weak_${Date.now()}@example.com`,
+          password: 'A1',
+          phone: '6095551234',
         }),
       });
-
-      const body = await res.json();
-      assert.equal(res.status, 200);
-      assert.equal(body.success, true);
-
-      // Verify that the reset token is now cleared in DB (single-use protection)
-      const dbUser = await User.findOne({ email: testEmail }).select('+passwordResetToken +passwordResetExpires');
-      assert.ok(!dbUser.passwordResetToken, 'Reset token must be cleared after use');
-      assert.ok(!dbUser.passwordResetExpires, 'Expiry must be cleared after use');
-    });
-
-    it('should successfully log in with the new password', async () => {
-      const res = await fetch(`${baseUrl}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: testEmail,
-          password: updatedPassword,
-        }),
-      });
-
-      const body = await res.json();
-      assert.equal(res.status, 200);
-      assert.equal(body.success, true);
-      assert.ok(body.data.token);
-    });
-
-    it('should reject reused or invalid reset token with 400', async () => {
-      const res = await fetch(`${baseUrl}/auth/reset-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          token: generatedResetToken, // already consumed
-          newPassword: 'AnotherPassword999!',
-          confirmPassword: 'AnotherPassword999!',
-        }),
-      });
-
-      const body = await res.json();
       assert.equal(res.status, 400);
-      assert.equal(body.success, false);
     });
   });
 

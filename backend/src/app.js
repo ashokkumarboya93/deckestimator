@@ -35,7 +35,7 @@ app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(cookieParser());
 app.use(sanitizeInput);
-app.use('/uploads', express.static(path.join(__dirname, '../uploads'), { maxAge: '7d', etag: true }));
+app.use('/uploads/catalog', express.static(path.join(__dirname, '../uploads/catalog'), { maxAge: '7d', etag: true }));
 
 // Pre-register all Mongoose schemas to guarantee zero MissingSchemaError during population
 require('./modules/users/users.model');

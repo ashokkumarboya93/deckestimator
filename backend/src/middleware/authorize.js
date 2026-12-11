@@ -92,5 +92,41 @@ async function requireApprovedContractor(req, res, next) {
   }
 }
 
-module.exports = { authorize, requireApprovedContractor };
+/**
+ * Middleware that enforces module-level adminPermissions for child administrators.
+ * Root / parent administrators (isParentAdmin === true or legacy root email) retain full access.
+ */
+function requireAdminPermission(permissionKey) {
+  return (req, res, next) => {
+    if (!req.user || req.user.role !== ROLES.ADMIN) {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: 'Administrator access required.',
+        },
+      });
+    }
+
+    const isRootAdmin =
+      req.user.isParentAdmin === true ||
+      req.user.email === 'admin@deckestimator.com' ||
+      !Array.isArray(req.user.adminPermissions) ||
+      req.user.adminPermissions.length === 0;
+
+    if (isRootAdmin || req.user.adminPermissions.includes(permissionKey)) {
+      return next();
+    }
+
+    return res.status(403).json({
+      success: false,
+      error: {
+        code: 'ADMIN_PERMISSION_DENIED',
+        message: `You do not have permission to access the '${permissionKey}' admin module.`,
+      },
+    });
+  };
+}
+
+module.exports = { authorize, requireApprovedContractor, requireAdminPermission };
 

