@@ -13,5 +13,6 @@ router.get('/my', notificationController.getMyNotifications);
 router.patch('/:id/read', notificationController.markNotificationAsRead);
 router.post('/read-all', notificationController.markAllNotificationsAsRead);
 router.delete('/clear-all', notificationController.clearAllNotifications);
+router.delete('/:id', notificationController.dismissNotification);
 
 module.exports = router;

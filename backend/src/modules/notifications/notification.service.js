@@ -172,9 +172,36 @@ async function clearAllNotifications(user) {
   return { success: true };
 }
 
+/**
+ * Dismiss or delete a single notification for the current user (strictly user-isolated).
+ */
+async function dismissSingleNotification(notificationId, user) {
+  const userId = user.id || user._id;
+  const notif = await Notification.findById(notificationId).lean();
+  if (!notif) {
+    throw new NotFoundError('Notification not found.');
+  }
+
+  if (notif.userId) {
+    if (String(notif.userId) !== String(userId)) {
+      throw new NotFoundError('Notification not found.');
+    }
+    await Notification.deleteOne({ _id: notif._id, userId });
+  } else {
+    await Notification.updateOne(
+      { _id: notif._id },
+      { $addToSet: { clearedBy: userId, readBy: userId } }
+    );
+  }
+
+  invalidateNotifCache(userId);
+  return { success: true, deletedId: String(notif._id) };
+}
+
 module.exports = {
   getUserNotifications,
   markAsRead,
   markAllAsRead,
   clearAllNotifications,
+  dismissSingleNotification,
 };
