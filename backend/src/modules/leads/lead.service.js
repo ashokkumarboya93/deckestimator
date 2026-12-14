@@ -944,7 +944,8 @@ async function submitReachOutEnquiry(user, payload = {}) {
     };
   }
 
-  let lead = await Lead.findOne(query).sort({ createdAt: -1 });
+  // Merge only when tied to a specific estimateId; Reach Out / Support / Contact Us always create a separate record
+  let lead = payload.estimateId ? await Lead.findOne(query).sort({ createdAt: -1 }) : null;
   const now = new Date();
   const finalSubject = subjectText || `${source} Enquiry`;
 

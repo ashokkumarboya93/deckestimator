@@ -1347,7 +1347,7 @@ const styles = {
   },
   tabBtnActive: {
     color: '#034EA2',
-    borderBottomColor: '#034EA2',
+    borderBottom: '2.5px solid #034EA2',
     backgroundColor: 'rgba(3, 78, 162, 0.04)',
     fontWeight: '700',
   },

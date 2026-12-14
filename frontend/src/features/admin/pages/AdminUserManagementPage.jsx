@@ -2060,7 +2060,6 @@ const styles = {
   },
   modalTabBar: {
     display: 'flex',
-    borderBottom: '1px solid #e2e8f0',
     backgroundColor: '#f8fafc',
     padding: '0 16px',
   },
@@ -2071,13 +2070,14 @@ const styles = {
     color: '#64748b',
     backgroundColor: 'transparent',
     border: 'none',
-    borderBottom: '2px solid transparent',
+    borderBottom: '2.5px solid transparent',
     cursor: 'pointer',
+    transition: 'color 0.22s ease, border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.22s ease',
   },
   modalTabBtnActive: {
     color: '#2563eb',
     fontWeight: '600',
-    borderBottom: '2px solid #2563eb',
+    borderBottom: '2.5px solid #2563eb',
     backgroundColor: '#ffffff',
   },
   modalLoaderBox: {

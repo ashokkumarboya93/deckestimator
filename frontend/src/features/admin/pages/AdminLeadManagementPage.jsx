@@ -611,6 +611,7 @@ export default function AdminLeadManagementPage() {
               style={{
                 ...styles.tabBtn,
                 ...(isActive ? styles.tabBtnActive : {}),
+                borderBottom: isActive ? '2.5px solid #034EA2' : '2.5px solid transparent',
               }}
             >
               <span>{tab.label}</span>
@@ -1904,7 +1905,7 @@ const styles = {
   },
   tabBtnActive: {
     color: '#034EA2',
-    borderBottomColor: '#034EA2',
+    borderBottom: '2.5px solid #034EA2',
     backgroundColor: 'rgba(3, 78, 162, 0.04)',
   },
   tabBadge: {
