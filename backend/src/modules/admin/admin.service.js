@@ -2034,11 +2034,17 @@ async function listLeads({
     query.userType = { $in: ['Contractor', 'contractor'] };
   } else if (normalizedTab === 'reachout' || normalizedTab === 'reachouts' || normalizedTab === 'all_reach_outs' || normalizedTab === 'reach_outs') {
     andClauses.push({
-      $and: [
-        { $or: [{ estimateId: null }, { estimateId: { $exists: false } }] },
-        { $or: [{ 'estimateSnapshot.estimateId': null }, { 'estimateSnapshot.estimateId': { $exists: false } }] },
-        { leadSource: { $nin: ['customer_estimator', 'contractor_estimator'] } },
-        { contactSource: { $ne: 'Estimation Service' } },
+      $or: [
+        { contactSource: { $in: ['Reach Out', 'Support', 'Contact Us'] } },
+        { leadSource: { $in: ['reach_out', 'support', 'contact_form'] } },
+        {
+          $and: [
+            { $or: [{ estimateId: null }, { estimateId: { $exists: false } }] },
+            { $or: [{ 'estimateSnapshot.estimateId': null }, { 'estimateSnapshot.estimateId': { $exists: false } }] },
+            { leadSource: { $nin: ['customer_estimator', 'contractor_estimator'] } },
+            { contactSource: { $ne: 'Estimation Service' } },
+          ],
+        },
       ],
     });
   }
@@ -2187,11 +2193,17 @@ async function listLeads({
   const skip = (Number(page) - 1) * Number(limit);
 
   const reachOutClause = {
-    $and: [
-      { $or: [{ estimateId: null }, { estimateId: { $exists: false } }] },
-      { $or: [{ 'estimateSnapshot.estimateId': null }, { 'estimateSnapshot.estimateId': { $exists: false } }] },
-      { leadSource: { $nin: ['customer_estimator', 'contractor_estimator'] } },
-      { contactSource: { $ne: 'Estimation Service' } },
+    $or: [
+      { contactSource: { $in: ['Reach Out', 'Support', 'Contact Us'] } },
+      { leadSource: { $in: ['reach_out', 'support', 'contact_form'] } },
+      {
+        $and: [
+          { $or: [{ estimateId: null }, { estimateId: { $exists: false } }] },
+          { $or: [{ 'estimateSnapshot.estimateId': null }, { 'estimateSnapshot.estimateId': { $exists: false } }] },
+          { leadSource: { $nin: ['customer_estimator', 'contractor_estimator'] } },
+          { contactSource: { $ne: 'Estimation Service' } },
+        ],
+      },
     ],
   };
 
@@ -2285,7 +2297,8 @@ async function listLeads({
 
     const est = l.estimateId;
     const requestedMessage = l.enquiry?.message || l.enquiry?.subject || (l.contactHistory?.[0]?.notes) || 'Project Service Request';
-    const isEstimationService = !!(l.estimateId || l.estimateSnapshot?.estimateId || l.leadSource === 'customer_estimator' || l.leadSource === 'contractor_estimator');
+    const isReachOutTag = ['Reach Out', 'Support', 'Contact Us'].includes(l.contactSource) || ['reach_out', 'support', 'contact_form'].includes(l.leadSource);
+    const isEstimationService = !isReachOutTag && !!(l.estimateId || l.estimateSnapshot?.estimateId || l.leadSource === 'customer_estimator' || l.leadSource === 'contractor_estimator');
     const estimatedValue = est?.totalAmount || est?.pricingSnapshot?.calculatedTotal || l.estimateSnapshot?.totalAmount || est?.totalCost || 0;
     const woodSpecies = est?.deckDetails?.surfaceMaterial || est?.pricingSnapshot?.spec?.woodSpecies || l.deckSnapshot?.surfaceMaterial || 'Pressure Treated Pine';
     const deckArea = est?.deckDetails?.areaSqFt || est?.pricingSnapshot?.spec?.floorArea || l.deckSnapshot?.area || l.deckId?.dimensions?.area || 0;
@@ -2490,7 +2503,8 @@ async function getLeadDetails(leadId) {
   const contactDate = lead.latestContactDate || lead.createdAt || new Date();
   const diffDays = Math.floor((Date.now() - new Date(contactDate).getTime()) / (1000 * 60 * 60 * 24));
   const isHot = diffDays <= 7;
-  const isEstimationService = !!(lead.estimateId || lead.estimateSnapshot?.estimateId || lead.leadSource === 'customer_estimator' || lead.leadSource === 'contractor_estimator');
+  const isReachOutTag = ['Reach Out', 'Support', 'Contact Us'].includes(lead.contactSource) || ['reach_out', 'support', 'contact_form'].includes(lead.leadSource);
+  const isEstimationService = !isReachOutTag && !!(lead.estimateId || lead.estimateSnapshot?.estimateId || lead.leadSource === 'customer_estimator' || lead.leadSource === 'contractor_estimator');
 
   return {
     lead: {

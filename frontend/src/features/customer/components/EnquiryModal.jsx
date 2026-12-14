@@ -30,7 +30,7 @@ export default function EnquiryModal({ isOpen, onClose, deckId, estimateId, onSu
       const res = await leadApi.createLead({
         deckId,
         estimateId: estimateId || undefined,
-        leadSource: estimateId ? 'estimate_enquiry' : 'customer_estimator',
+        leadSource: estimateId ? 'estimate_enquiry' : 'reach_out',
         enquiry: {
           subject: subject.trim(),
           message: message.trim(),
