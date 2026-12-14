@@ -895,7 +895,7 @@ export default function ContinuousEstimatorForm({
 
   // Minimum Job Mobilization Price Toggle:
   // Customers: automatically apply $3,000 minimum; Contractors: toggle ON or OFF
-  const [applyMinJobPrice, setApplyMinJobPrice] = useState(!isContractor);
+  const [applyMinJobPrice, setApplyMinJobPrice] = useState(false);
 
   // Fetch Contractor's Active or Admin-tuned discount rate
   useEffect(() => {
@@ -1399,6 +1399,21 @@ export default function ContinuousEstimatorForm({
 
   // --- SUBMIT ESTIMATE (INFALLIBLE CALCULATION GUARANTEE) ---
   const handleSave = async (status = 'SUBMITTED', { shouldScroll = true } = {}) => {
+    const trimmedProjName = (projectName || '').trim();
+    if (!trimmedProjName) {
+      if (shouldScroll) {
+        setSubmitError('Please enter a Project / Deck Name in Section 9 before calculating your estimate.');
+        setTimeout(() => {
+          const inputEl = document.getElementById('project-name-input');
+          if (inputEl) {
+            inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            inputEl.focus();
+          }
+        }, 40);
+      }
+      return;
+    }
+
     // Sensible defaults so user is NEVER blocked by empty optional fields
     const activeShape = shape || 'rectangle';
     const activeLength = Number(length) > 0 ? Number(length) : 20;
@@ -1409,7 +1424,7 @@ export default function ContinuousEstimatorForm({
     const activeCoating = existingCoating || 'none';
     const activeServices = services.length > 0 ? services : ['cleaning'];
     const activeConditions = conditions.length > 0 ? conditions : ['weathered'];
-    const activeProjName = projectName.trim() || `Custom Deck Restoration (${activeFloorArea} sq ft) #${Math.floor(100 + Math.random() * 900)}`;
+    const activeProjName = trimmedProjName;
 
     setSubmitting(true);
     setSubmitError(null);
@@ -3096,11 +3111,18 @@ export default function ContinuousEstimatorForm({
               <div className="estimator-proj-span2" style={{ gridColumn: 'span 2' }}>
                 <label style={styles.inputLabel}>Project / Deck Name *</label>
                 <input
+                  id="project-name-input"
                   type="text"
                   value={projectName}
-                  onChange={(e) => setProjectName(e.target.value)}
+                  onChange={(e) => {
+                    setProjectName(e.target.value);
+                    if (submitError && e.target.value.trim()) setSubmitError(null);
+                  }}
                   placeholder="e.g. Backyard Cedar Deck Refinishing"
-                  style={styles.textInput}
+                  style={{
+                    ...styles.textInput,
+                    borderColor: submitError && !projectName.trim() ? '#EF4444' : undefined,
+                  }}
                 />
               </div>
 
@@ -3214,7 +3236,7 @@ export default function ContinuousEstimatorForm({
                   className={`estimator-official-total-box ${priceBoxHighlighted ? 'estimator-price-highlighted' : ''}`}
                 >
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#EFF6FF', color: '#034EA2', border: '1px solid #BFDBFE', padding: '4px 14px', borderRadius: '9999px', fontSize: '11.5px', fontWeight: '800', marginBottom: '8px', letterSpacing: '0.3px' }}>
-                    ★ SUBMITTED ESTIMATE • {applyMinJobPrice ? 'MINIMUM JOB FLOOR APPLIED' : 'PURE CALCULATED PRICE'}
+                    ★ SUBMITTED ESTIMATE • {applyMinJobPrice && (officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total) < (officialEstimate.minJobAmount || 3000) ? 'MINIMUM JOB FLOOR APPLIED' : 'PURE CALCULATED PRICE'}
                   </div>
                   <span style={{ ...styles.customerTotalSub, color: '#034EA2' }}>Official Guaranteed Estimate Total</span>
                   <strong style={{ ...styles.customerTotalAmt, color: '#034EA2' }} className="estimator-official-amt">
@@ -3274,14 +3296,28 @@ export default function ContinuousEstimatorForm({
                     </svg>
                     <div style={{ flex: 1, textAlign: 'left' }}>
                       <strong style={{ color: '#92400E', fontSize: '13px', display: 'block', marginBottom: '4px' }}>
-                        Important Note — Minimum Job Price ($3,000):
+                        Important Note — Minimum Job Price (${(officialEstimate.minJobAmount || 3000).toLocaleString()}):
                       </strong>
-                      <p style={{ margin: '0 0 6px 0', fontSize: '12px', color: '#78350F', lineHeight: 1.45 }}>
-                        Deck Restoration Plus maintains a standard mobilization minimum of <strong>${(officialEstimate.minJobAmount || 3000).toLocaleString()}</strong> for customer projects.
-                        {(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total) < (officialEstimate.minJobAmount || 3000)
-                          ? ` Because the pure calculated scope is $${(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total).toLocaleString()}, the $${(officialEstimate.minJobAmount || 3000).toLocaleString()} minimum job price is automatically applied.`
-                          : ' Your calculated scope meets or exceeds this minimum mobilization threshold.'}
+                      <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: '#78350F', lineHeight: 1.45 }}>
+                        Standard mobilization minimum is <strong>${(officialEstimate.minJobAmount || 3000).toLocaleString()}</strong>.
+                        By default, this estimate shows the pure calculated price (${(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total).toLocaleString()}) without minimum job price applied.
                       </p>
+                      <label style={styles.minJobCheckboxLabel}>
+                        <input
+                          type="checkbox"
+                          checked={applyMinJobPrice}
+                          onChange={(e) => handleToggleMinJobPrice(e.target.checked)}
+                          style={styles.minJobCheckboxInput}
+                        />
+                        <span style={styles.minJobCheckboxText}>
+                          Apply standard minimum job mobilization price (${(officialEstimate.minJobAmount || 3000).toLocaleString()})
+                        </span>
+                      </label>
+                      {applyMinJobPrice && (
+                        <span style={{ display: 'block', marginTop: '6px', fontSize: '11px', color: '#B45309', fontWeight: '600' }}>
+                          ✓ Minimum job mobilization price applied (${Math.max(officialEstimate.calculatedTotal ?? officialEstimate.rawTotal ?? officialEstimate.total, officialEstimate.minJobAmount || 3000).toLocaleString()}). Uncheck to return to pure calculated price.
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
