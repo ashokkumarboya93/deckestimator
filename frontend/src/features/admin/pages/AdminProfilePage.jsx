@@ -16,6 +16,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { adminApi } from '../api/adminApi';
 import { useAuth } from '../../auth/hooks/useAuth';
+
+function EyeToggleIcon({ visible }) {
+  return visible ? (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  ) : (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
 import { ConfirmModal } from '../../../components/common';
 import { resolveAvatarUrl, compressAvatarImage } from '../../../utils/imageOptimizer';
 
@@ -505,20 +521,22 @@ export default function AdminProfilePage() {
             <form onSubmit={handleChangePassword}>
               <div style={styles.formGroup}>
                 <label style={styles.inputLabel}>Current Password</label>
-                <div style={{ position: 'relative' }}>
+                <div style={styles.pwWrap}>
                   <input
                     type={showCurrentPw ? 'text' : 'password'}
                     value={passwordData.currentPassword}
                     onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                    style={styles.input}
+                    style={{ ...styles.input, paddingRight: '38px' }}
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowCurrentPw(!showCurrentPw)}
                     style={styles.pwToggleBtn}
+                    aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
+                    title={showCurrentPw ? 'Hide password' : 'Show password'}
                   >
-                    {showCurrentPw ? 'Hide' : 'Show'}
+                    <EyeToggleIcon visible={showCurrentPw} />
                   </button>
                 </div>
               </div>
@@ -526,20 +544,22 @@ export default function AdminProfilePage() {
               <div style={styles.formRow}>
                 <div style={styles.formGroup}>
                   <label style={styles.inputLabel}>New Password (Min 8 Chars)</label>
-                  <div style={{ position: 'relative' }}>
+                  <div style={styles.pwWrap}>
                     <input
                       type={showNewPw ? 'text' : 'password'}
                       value={passwordData.newPassword}
                       onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                      style={styles.input}
+                      style={{ ...styles.input, paddingRight: '38px' }}
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPw(!showNewPw)}
                       style={styles.pwToggleBtn}
+                      aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
+                      title={showNewPw ? 'Hide password' : 'Show password'}
                     >
-                      {showNewPw ? 'Hide' : 'Show'}
+                      <EyeToggleIcon visible={showNewPw} />
                     </button>
                   </div>
                 </div>
@@ -550,15 +570,17 @@ export default function AdminProfilePage() {
                       type={showConfirmPw ? 'text' : 'password'}
                       value={passwordData.confirmPassword}
                       onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                      style={styles.input}
+                      style={{ ...styles.input, paddingRight: '38px' }}
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPw(!showConfirmPw)}
                       style={styles.pwToggleBtn}
+                      aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                      title={showConfirmPw ? 'Hide password' : 'Show password'}
                     >
-                      {showConfirmPw ? 'Hide' : 'Show'}
+                      <EyeToggleIcon visible={showConfirmPw} />
                     </button>
                   </div>
                 </div>
@@ -662,15 +684,17 @@ export default function AdminProfilePage() {
                     placeholder="At least 8 chars"
                     value={newChildAdmin.password}
                     onChange={(e) => setNewChildAdmin({ ...newChildAdmin, password: e.target.value })}
-                    style={styles.inputSmall}
+                    style={{ ...styles.inputSmall, paddingRight: '34px' }}
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowChildPw(!showChildPw)}
                     style={styles.pwToggleBtn}
+                    aria-label={showChildPw ? 'Hide initial password' : 'Show initial password'}
+                    title={showChildPw ? 'Hide password' : 'Show password'}
                   >
-                    {showChildPw ? 'Hide' : 'Show'}
+                    <EyeToggleIcon visible={showChildPw} />
                   </button>
                 </div>
               </div>
@@ -1063,6 +1087,12 @@ const styles = {
     boxSizing: 'border-box',
     outline: 'none',
   },
+  pwWrap: {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    width: '100%',
+  },
   pwToggleBtn: {
     position: 'absolute',
     right: '10px',
@@ -1071,9 +1101,12 @@ const styles = {
     background: 'none',
     border: 'none',
     color: '#64748b',
-    fontSize: '11px',
-    fontWeight: '700',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '4px',
     cursor: 'pointer',
+    lineHeight: 1,
   },
   inputSmall: {
     width: '100%',
