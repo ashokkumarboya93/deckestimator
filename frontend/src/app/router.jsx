@@ -7,59 +7,106 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import App from './App';
 import RouteErrorBoundary from '../components/common/RouteErrorBoundary';
 
+function isChunkLoadError(err) {
+  const msg = String(err?.message || err || '');
+  return (
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('Loading chunk') ||
+    msg.includes('error loading dynamically imported module')
+  );
+}
+
+function lazyWithRetry(importer) {
+  return lazy(async () => {
+    try {
+      const mod = await importer();
+      if (typeof window !== 'undefined') {
+        try { sessionStorage.removeItem('drp_chunk_reload'); } catch {}
+      }
+      return mod;
+    } catch (firstErr) {
+      if (isChunkLoadError(firstErr)) {
+        try {
+          await new Promise((r) => setTimeout(r, 250));
+          const retryMod = await importer();
+          if (typeof window !== 'undefined') {
+            try { sessionStorage.removeItem('drp_chunk_reload'); } catch {}
+          }
+          return retryMod;
+        } catch (secondErr) {
+          if (typeof window !== 'undefined') {
+            let alreadyReloaded = false;
+            try {
+              alreadyReloaded = sessionStorage.getItem('drp_chunk_reload') === window.location.pathname;
+              if (!alreadyReloaded) {
+                sessionStorage.setItem('drp_chunk_reload', window.location.pathname);
+                window.location.reload();
+                return new Promise(() => {});
+              }
+            } catch {}
+          }
+          throw secondErr;
+        }
+      }
+      throw firstErr;
+    }
+  });
+}
+
 // Layouts
 import CustomerLayout from '../features/customer/components/CustomerLayout';
 import ContractorLayout from '../features/contractor/components/ContractorLayout';
 import AdminLayout from '../features/admin/components/AdminLayout';
 
-// Core & Auth Pages (Lazy Loaded)
-const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
-const RegisterPage = lazy(() => import('../features/auth/pages/RegisterPage'));
-const ResetPasswordPage = lazy(() => import('../features/auth/pages/ResetPasswordPage'));
-const LandingPage = lazy(() => import('../features/landing/pages/LandingPage'));
+// Core & Auth Pages (Lazy Loaded with Stale-Chunk Auto-Recovery)
+const LoginPage = lazyWithRetry(() => import('../features/auth/pages/LoginPage'));
+const RegisterPage = lazyWithRetry(() => import('../features/auth/pages/RegisterPage'));
+const ResetPasswordPage = lazyWithRetry(() => import('../features/auth/pages/ResetPasswordPage'));
+const LandingPage = lazyWithRetry(() => import('../features/landing/pages/LandingPage'));
 
 // Customer Pages (Lazy Loaded)
-const CustomerDashboardPage = lazy(() => import('../features/customer/pages/CustomerDashboardPage'));
-const DeckEstimatorPage = lazy(() => import('../features/customer/pages/DeckEstimatorPage'));
-const DeckDetailPage = lazy(() => import('../features/customer/pages/DeckDetailPage'));
-const CustomerEstimatesPage = lazy(() => import('../features/customer/pages/CustomerEstimatesPage'));
-const EstimateBuilderPage = lazy(() => import('../features/customer/pages/EstimateBuilderPage'));
-const EstimateDetailPage = lazy(() => import('../features/customer/pages/EstimateDetailPage'));
-const CustomerProfilePage = lazy(() => import('../features/customer/pages/CustomerProfilePage'));
-const CustomerSupportPage = lazy(() => import('../features/customer/pages/CustomerSupportPage'));
+const CustomerDashboardPage = lazyWithRetry(() => import('../features/customer/pages/CustomerDashboardPage'));
+const DeckEstimatorPage = lazyWithRetry(() => import('../features/customer/pages/DeckEstimatorPage'));
+const DeckDetailPage = lazyWithRetry(() => import('../features/customer/pages/DeckDetailPage'));
+const CustomerEstimatesPage = lazyWithRetry(() => import('../features/customer/pages/CustomerEstimatesPage'));
+const EstimateBuilderPage = lazyWithRetry(() => import('../features/customer/pages/EstimateBuilderPage'));
+const EstimateDetailPage = lazyWithRetry(() => import('../features/customer/pages/EstimateDetailPage'));
+const CustomerProfilePage = lazyWithRetry(() => import('../features/customer/pages/CustomerProfilePage'));
+const CustomerSupportPage = lazyWithRetry(() => import('../features/customer/pages/CustomerSupportPage'));
 
 // Contractor Pages (Lazy Loaded)
-const ContractorDashboardPage = lazy(() => import('../features/contractor/pages/ContractorDashboardPage'));
-const ContractorLeadsPage = lazy(() => import('../features/contractor/pages/ContractorLeadsPage'));
-const ContractorProjectsPage = lazy(() => import('../features/contractor/pages/ContractorProjectsPage'));
-const ContractorDeckEstimatorPage = lazy(() => import('../features/contractor/pages/ContractorDeckEstimatorPage'));
-const ContractorDeckDetailPage = lazy(() => import('../features/contractor/pages/ContractorDeckDetailPage'));
-const ContractorEstimatesPage = lazy(() => import('../features/contractor/pages/ContractorEstimatesPage'));
-const ContractorEstimateBuilderPage = lazy(() => import('../features/contractor/pages/ContractorEstimateBuilderPage'));
-const ContractorVerificationPage = lazy(() => import('../features/contractor/pages/ContractorVerificationPage'));
-const ContractorDocumentDetailPage = lazy(() => import('../features/contractor/pages/ContractorDocumentDetailPage'));
-const ContractorCommissionsPage = lazy(() => import('../features/contractor/pages/ContractorCommissionsPage'));
-const ContractorCommissionDetailPage = lazy(() => import('../features/contractor/pages/ContractorCommissionDetailPage'));
-const ContractorDiscountsPage = lazy(() => import('../features/contractor/pages/ContractorDiscountsPage'));
-const ContractorVerificationRequestPage = lazy(() => import('../features/contractor/pages/ContractorVerificationRequestPage'));
-const ContractorProfilePage = lazy(() => import('../features/contractor/pages/ContractorProfilePage'));
-const ContractorDiscountsEarningsPage = lazy(() => import('../features/contractor/pages/ContractorDiscountsEarningsPage'));
-const ContractorSupportPage = lazy(() => import('../features/contractor/pages/ContractorSupportPage'));
-const ContractorProjectDetailPage = lazy(() => import('../features/contractor/pages/ContractorProjectDetailPage'));
+const ContractorDashboardPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorDashboardPage'));
+const ContractorLeadsPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorLeadsPage'));
+const ContractorProjectsPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorProjectsPage'));
+const ContractorDeckEstimatorPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorDeckEstimatorPage'));
+const ContractorDeckDetailPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorDeckDetailPage'));
+const ContractorEstimatesPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorEstimatesPage'));
+const ContractorEstimateBuilderPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorEstimateBuilderPage'));
+const ContractorVerificationPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorVerificationPage'));
+const ContractorDocumentDetailPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorDocumentDetailPage'));
+const ContractorCommissionsPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorCommissionsPage'));
+const ContractorCommissionDetailPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorCommissionDetailPage'));
+const ContractorDiscountsPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorDiscountsPage'));
+const ContractorVerificationRequestPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorVerificationRequestPage'));
+const ContractorProfilePage = lazyWithRetry(() => import('../features/contractor/pages/ContractorProfilePage'));
+const ContractorDiscountsEarningsPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorDiscountsEarningsPage'));
+const ContractorSupportPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorSupportPage'));
+const ContractorProjectDetailPage = lazyWithRetry(() => import('../features/contractor/pages/ContractorProjectDetailPage'));
 
 // Admin Portal Pages (Lazy Loaded)
-const AdminLoginPage = lazy(() => import('../features/admin/pages/AdminLoginPage'));
-const AdminDashboardPage = lazy(() => import('../features/admin/pages/AdminDashboardPage'));
-const AdminUserManagementPage = lazy(() => import('../features/admin/pages/AdminUserManagementPage'));
-const AdminUserProfilePage = lazy(() => import('../features/admin/pages/AdminUserProfilePage'));
-const AdminVerificationProgressPage = lazy(() => import('../features/admin/pages/AdminVerificationProgressPage'));
-const AdminLeadManagementPage = lazy(() => import('../features/admin/pages/AdminLeadManagementPage'));
-const AdminProjectsPage = lazy(() => import('../features/admin/pages/AdminProjectsPage'));
-const AdminPricingDiscountsPage = lazy(() => import('../features/admin/pages/AdminPricingDiscountsPage'));
-const AdminReportsPage = lazy(() => import('../features/admin/pages/AdminReportsPage'));
-const AdminSettingsPage = lazy(() => import('../features/admin/pages/AdminSettingsPage'));
-const AdminGuidelinesPage = lazy(() => import('../features/admin/pages/AdminGuidelinesPage'));
-const AdminProfilePage = lazy(() => import('../features/admin/pages/AdminProfilePage'));
+const AdminLoginPage = lazyWithRetry(() => import('../features/admin/pages/AdminLoginPage'));
+const AdminDashboardPage = lazyWithRetry(() => import('../features/admin/pages/AdminDashboardPage'));
+const AdminUserManagementPage = lazyWithRetry(() => import('../features/admin/pages/AdminUserManagementPage'));
+const AdminUserProfilePage = lazyWithRetry(() => import('../features/admin/pages/AdminUserProfilePage'));
+const AdminVerificationProgressPage = lazyWithRetry(() => import('../features/admin/pages/AdminVerificationProgressPage'));
+const AdminLeadManagementPage = lazyWithRetry(() => import('../features/admin/pages/AdminLeadManagementPage'));
+const AdminProjectsPage = lazyWithRetry(() => import('../features/admin/pages/AdminProjectsPage'));
+const AdminPricingDiscountsPage = lazyWithRetry(() => import('../features/admin/pages/AdminPricingDiscountsPage'));
+const AdminReportsPage = lazyWithRetry(() => import('../features/admin/pages/AdminReportsPage'));
+const AdminSettingsPage = lazyWithRetry(() => import('../features/admin/pages/AdminSettingsPage'));
+const AdminGuidelinesPage = lazyWithRetry(() => import('../features/admin/pages/AdminGuidelinesPage'));
+const AdminProfilePage = lazyWithRetry(() => import('../features/admin/pages/AdminProfilePage'));
 
 // Route Guards
 import {
