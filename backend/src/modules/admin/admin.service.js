@@ -893,66 +893,55 @@ async function exportSingleUserDossier(userId, format = 'csv') {
   const u = profileData.user;
   const cp = profileData.contractorProfile;
   const cd = profileData.customerData;
-  const kd = profileData.contractorData;
 
-  const escape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
-  const sections = [];
+  const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const headers = [
+    'User ID',
+    'Full Name',
+    'Email Address',
+    'Phone Number',
+    'Account Role',
+    'Account Status',
+    'Registered Date',
+    'Email Verified',
+    'Phone Verified',
+    'Business / Company Name',
+    'Contractor License #',
+    'Jurisdiction / State',
+    'Years Experience',
+    'Verification Status',
+    'Total Decks',
+    'Total Estimates',
+    'Active Estimates',
+    'Total Estimated Value ($)',
+  ];
+  const row = [
+    (u._id || u.id || '').toString(),
+    u.fullName || '',
+    u.email || '',
+    u.phone || 'N/A',
+    u.role?.toUpperCase() || '',
+    u.accountStatus || 'active',
+    u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : 'N/A',
+    u.emailVerifiedAt ? 'Yes' : 'No',
+    u.phoneVerifiedAt ? 'Yes' : 'No',
+    cp?.businessName || 'N/A',
+    cp?.licenseNumber || 'N/A',
+    cp?.licenseJurisdiction || 'N/A',
+    cp?.yearsOfExperience ?? 0,
+    cp?.verificationStatus || 'N/A',
+    cd?.decksCount ?? 0,
+    cd?.estimatesCount ?? 0,
+    cd?.activeEstimatesCount ?? 0,
+    cd?.totalEstimatedValue ?? 0,
+  ];
 
-  // Section 1: Overview
-  sections.push(['--- USER ACCOUNT PROFILE & REGISTRATION ---']);
-  sections.push(['Field', 'Value']);
-  sections.push(['User ID', (u._id || u.id || '').toString()]);
-  sections.push(['Full Name', u.fullName]);
-  sections.push(['Email Address', u.email]);
-  sections.push(['Phone Number', u.phone || 'N/A']);
-  sections.push(['Account Role', u.role?.toUpperCase()]);
-  sections.push(['Account Status', u.accountStatus || 'active']);
-  sections.push(['Registered Date', u.createdAt ? new Date(u.createdAt).toISOString() : 'N/A']);
-  sections.push(['Email Verified', u.emailVerifiedAt ? 'Yes' : 'No']);
-  sections.push(['Phone Verified', u.phoneVerifiedAt ? 'Yes' : 'No']);
-
-  if (cp) {
-    sections.push([]);
-    sections.push(['--- CONTRACTOR CREDENTIALS & LICENSING ---']);
-    sections.push(['Business / Company Name', cp.businessName || 'N/A']);
-    sections.push(['Contractor License #', cp.licenseNumber || 'N/A']);
-    sections.push(['Jurisdiction / State', cp.licenseJurisdiction || 'N/A']);
-    sections.push(['Years Experience', cp.yearsOfExperience || 0]);
-    sections.push(['Verification Status', cp.verificationStatus || 'pending']);
-    sections.push(['Approved At', cp.approvedAt ? new Date(cp.approvedAt).toISOString() : 'N/A']);
-    sections.push(['Business Phone', cp.businessPhone || 'N/A']);
-    sections.push(['Business Email', cp.businessEmail || 'N/A']);
-  }
-
-  if (cd) {
-    sections.push([]);
-    sections.push(['--- CUSTOMER ESTIMATES & DECK PROJECTS ---']);
-    sections.push(['Total Decks', cd.decksCount]);
-    sections.push(['Total Estimates', cd.estimatesCount]);
-    sections.push(['Active Estimates', cd.activeEstimatesCount]);
-    sections.push(['Total Estimated Value ($)', cd.totalEstimatedValue]);
-    sections.push([]);
-    sections.push(['Estimate Ref', 'Deck Project', 'Estimated Cost ($)', 'Status', 'Date']);
-    cd.estimates.forEach((e) => {
-      sections.push([e.estimateReference, e.deckName, e.totalCost, e.status, new Date(e.createdAt).toISOString().split('T')[0]]);
-    });
-  }
-
-  if (u.moderationHistory && u.moderationHistory.length > 0) {
-    sections.push([]);
-    sections.push(['--- ACCOUNT MODERATION HISTORY ---']);
-    sections.push(['Date', 'New Status', 'Reason']);
-    u.moderationHistory.forEach((h) => {
-      sections.push([new Date(h.changedAt || h.updatedAt || Date.now()).toISOString(), h.newStatus || h.status, h.reason || 'N/A']);
-    });
-  }
-
-  const csv = sections.map((row) => row.map(escape).join(',')).join('\n');
+  const csv = '\uFEFF' + [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
 
   return {
     data: csv,
     contentType: format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv',
-    filename: `user-profile-${u.fullName.replace(/\s+/g, '_')}-${Date.now()}.${format === 'excel' ? 'xls' : 'csv'}`,
+    filename: `user-profile-${(u.fullName || 'user').replace(/\s+/g, '_')}-${Date.now()}.${format === 'excel' ? 'xls' : 'csv'}`,
   };
 }
 
@@ -2651,55 +2640,51 @@ async function exportSingleLeadDossier(leadId, format = 'csv') {
   const u = details.user;
   const cd = details.customerData;
   const kd = details.contractorData;
+  const prof = kd?.profile;
 
-  const escape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+  const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const headers = [
+    'Lead Number',
+    'Contact Name',
+    'Email',
+    'Phone',
+    'User Type',
+    'Account Status',
+    'Contact Source',
+    'Contact Count',
+    'First Contact Date',
+    'Latest Contact Date',
+    'Status',
+    'Enquiry Subject',
+    'Enquiry Message',
+    'Total Decks',
+    'Total Estimates',
+    'Business Name',
+    'License Number',
+    'Verification Status',
+  ];
+  const row = [
+    l.leadNumber || '',
+    l.name || '',
+    l.email || '',
+    l.phone || 'N/A',
+    l.userType || '',
+    u?.accountStatus || 'active',
+    l.contactSource || '',
+    l.contactCount ?? 1,
+    l.firstContactDate ? new Date(l.firstContactDate).toISOString().split('T')[0] : 'N/A',
+    l.latestContactDate ? new Date(l.latestContactDate).toISOString().split('T')[0] : 'N/A',
+    l.status || '',
+    l.enquiry?.subject || 'N/A',
+    l.enquiry?.message || 'N/A',
+    cd?.decksCount ?? 0,
+    cd?.estimatesCount ?? 0,
+    prof?.businessName || 'N/A',
+    prof?.licenseNumber || 'N/A',
+    prof?.verificationStatus || 'N/A',
+  ];
 
-  const sections = [];
-
-  // Section 1: Overview
-  sections.push(['--- LEAD OVERVIEW & REGISTRATION ---']);
-  sections.push(['Field', 'Value']);
-  sections.push(['Lead Number', l.leadNumber]);
-  sections.push(['Contact Name', l.name]);
-  sections.push(['Email', l.email]);
-  sections.push(['Phone', l.phone]);
-  sections.push(['User Type', l.userType]);
-  sections.push(['Account Status', u?.accountStatus || 'active']);
-  sections.push(['Account Registered', u?.createdAt ? new Date(u.createdAt).toISOString() : 'N/A']);
-  sections.push(['Contact Source', l.contactSource]);
-  sections.push(['Contact Count', l.contactCount]);
-  sections.push(['First Contact Date', l.firstContactDate ? new Date(l.firstContactDate).toISOString() : 'N/A']);
-  sections.push(['Latest Contact Date', l.latestContactDate ? new Date(l.latestContactDate).toISOString() : 'N/A']);
-  sections.push(['Status', l.status]);
-  sections.push(['Enquiry Subject', l.enquiry?.subject || 'N/A']);
-  sections.push(['Enquiry Message', l.enquiry?.message || 'N/A']);
-
-  if (cd) {
-    sections.push([]);
-    sections.push(['--- CUSTOMER ESTIMATES & DECK PROJECTS ---']);
-    sections.push(['Total Decks', cd.decksCount]);
-    sections.push(['Total Estimates', cd.estimatesCount]);
-    sections.push(['Active Estimates', cd.activeEstimatesCount]);
-    sections.push([]);
-    sections.push(['Estimate Ref', 'Deck Name', 'Total Amount ($)', 'Status', 'Date']);
-    cd.estimates.forEach((e) => {
-      sections.push([e.estimateReference, e.deckName, e.totalCost, e.status, new Date(e.createdAt).toISOString().split('T')[0]]);
-    });
-  }
-
-  if (kd) {
-    sections.push([]);
-    sections.push(['--- CONTRACTOR CREDENTIALS & LICENSING ---']);
-    const prof = kd.profile;
-    sections.push(['Business Name', prof?.businessName || 'N/A']);
-    sections.push(['License Number', prof?.licenseNumber || 'N/A']);
-    sections.push(['License Jurisdiction', prof?.licenseJurisdiction || 'N/A']);
-    sections.push(['Years Experience', prof?.yearsOfExperience || 0]);
-    sections.push(['Verification Status', prof?.verificationStatus || 'pending']);
-    sections.push(['Approved At', prof?.approvedAt ? new Date(prof.approvedAt).toISOString() : 'N/A']);
-  }
-
-  const csv = sections.map((row) => row.map(escape).join(',')).join('\n');
+  const csv = '\uFEFF' + [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
 
   return {
     data: csv,
@@ -4193,25 +4178,43 @@ async function getReportsAnalyticsData(reportTab = 'business_overview', { dateRa
 
 async function exportReportsData(format = 'csv', { tab = 'business_overview', dateRange = '30d' } = {}) {
   const data = await getReportsAnalyticsData(tab, { dateRange });
-  const headers = ['Metric Category', 'Key Indicator', 'Metric Value', 'Notes'];
-  const rows = [
-    ['Executive Performance', 'Total Platform Revenue', `${(data.metrics.totalEstimatedValue || 0).toLocaleString()}`, 'Calculated from estimates'],
-    ['Executive Performance', 'Completed Estimates', data.metrics.totalEstimates, 'Database count'],
-    ['Executive Performance', 'Average Project Value', `${(data.metrics.averageProjectValue || 0).toLocaleString()}`, 'Average per estimate'],
-    ['Executive Performance', 'Lead Conversion Rate', `${data.metrics.leadConversionRate || 0}%`, 'Projects to Leads ratio'],
-    ['User Metrics', 'Total Registered Users', data.metrics.totalUsers, 'Active accounts'],
-    ['User Metrics', 'Total Customers', data.metrics.totalCustomers, 'Customer accounts'],
-    ['User Metrics', 'Total Contractors', data.metrics.totalContractors, 'Contractor accounts'],
-    ['Project Operations', 'Total Projects', data.metrics.totalProjects, 'All deck projects'],
-    ['Project Operations', 'Active In-Progress', data.metrics.activeProjects, 'Underway'],
-    ['Project Operations', 'Completed Decks', data.metrics.completedProjects, 'Delivered'],
-    ['Project Operations', 'On Hold', data.metrics.onHoldProjects, 'Paused'],
-    ['Lead Inquiries', 'Total Inquiries', data.metrics.totalLeads, 'Customer & Contractor inquiries'],
-    ['Lead Inquiries', 'Hot Priority Inquiries', data.metrics.hotLeads, 'Time-sensitive <= 30 days'],
+  const headers = [
+    'Report Tab',
+    'Date Range',
+    'Total Platform Revenue ($)',
+    'Completed Estimates',
+    'Average Project Value ($)',
+    'Lead Conversion Rate (%)',
+    'Total Registered Users',
+    'Total Customers',
+    'Total Contractors',
+    'Total Projects',
+    'Active In-Progress',
+    'Completed Decks',
+    'On Hold Projects',
+    'Total Inquiries',
+    'Hot Priority Inquiries',
+  ];
+  const row = [
+    tab,
+    dateRange,
+    data.metrics.totalEstimatedValue || 0,
+    data.metrics.totalEstimates || 0,
+    data.metrics.averageProjectValue || 0,
+    data.metrics.leadConversionRate || 0,
+    data.metrics.totalUsers || 0,
+    data.metrics.totalCustomers || 0,
+    data.metrics.totalContractors || 0,
+    data.metrics.totalProjects || 0,
+    data.metrics.activeProjects || 0,
+    data.metrics.completedProjects || 0,
+    data.metrics.onHoldProjects || 0,
+    data.metrics.totalLeads || 0,
+    data.metrics.hotLeads || 0,
   ];
 
-  const escape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
-  const csv = [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
+  const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\uFEFF' + [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
   return {
     data: csv,
     contentType: format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv',
@@ -4226,39 +4229,47 @@ async function exportSingleProjectDossier(projectId, format = 'csv') {
 
   if (!project) throw new NotFoundError('Project not found');
 
-  const headers = ['Section', 'Field', 'Value'];
-  const rows = [
-    ['Project Overview', 'Project ID', project.projectId || project._id.toString()],
-    ['Project Overview', 'Project Title', project.projectName],
-    ['Project Overview', 'Current Status', (project.status || 'in_progress').toUpperCase()],
-    ['Project Overview', 'Completion Progress', `${project.progress || 0}%`],
-    ['Project Overview', 'Start Date', project.startDate ? project.startDate.toISOString().split('T')[0] : 'N/A'],
-    ['Project Overview', 'Target End Date', project.targetEndDate ? project.targetEndDate.toISOString().split('T')[0] : 'N/A'],
-    ['Customer Details', 'Name', project.customerId?.fullName || 'N/A'],
-    ['Customer Details', 'Email', project.customerId?.email || 'N/A'],
-    ['Customer Details', 'Phone', project.customerId?.phone || 'N/A'],
-    ['Assigned Contractor', 'Name', project.contractorId?.fullName || 'Alex K (Apex LLC)'],
-    ['Assigned Contractor', 'Email', project.contractorId?.email || 'N/A'],
-    ['Deck Specifications', 'Length', `${project.deckSpecs?.length || 20} ft`],
-    ['Deck Specifications', 'Width', `${project.deckSpecs?.width || 14} ft`],
-    ['Deck Specifications', 'Total Area', `${(project.deckSpecs?.length || 20) * (project.deckSpecs?.width || 14)} sq ft`],
-    ['Deck Specifications', 'Wood Species', project.deckSpecs?.woodSpecies || 'Redwood'],
-    ['Deck Specifications', 'Deck Condition', project.deckSpecs?.condition || 'Weathered'],
-    ['Notes & Logs', 'Administrative Notes', project.notes || 'Standard deck restoration job'],
+  const len = project.deckSpecs?.length || 20;
+  const wid = project.deckSpecs?.width || 14;
+  const headers = [
+    'Project ID',
+    'Project Title',
+    'Status',
+    'Completion Progress (%)',
+    'Start Date',
+    'Target End Date',
+    'Customer Name',
+    'Customer Email',
+    'Customer Phone',
+    'Contractor Name',
+    'Contractor Email',
+    'Dimensions',
+    'Total Area (sq ft)',
+    'Wood Species',
+    'Deck Condition',
+    'Administrative Notes',
+  ];
+  const row = [
+    project.projectId || project._id.toString(),
+    project.projectName || '',
+    (project.status || 'in_progress').toUpperCase(),
+    project.progress || 0,
+    project.startDate ? project.startDate.toISOString().split('T')[0] : 'N/A',
+    project.targetEndDate ? project.targetEndDate.toISOString().split('T')[0] : 'N/A',
+    project.customerId?.fullName || 'N/A',
+    project.customerId?.email || 'N/A',
+    project.customerId?.phone || 'N/A',
+    project.contractorId?.fullName || 'Unassigned',
+    project.contractorId?.email || 'N/A',
+    `${len} ft x ${wid} ft`,
+    len * wid,
+    project.deckSpecs?.woodSpecies || 'Redwood',
+    project.deckSpecs?.condition || 'Weathered',
+    project.notes || 'Standard deck restoration job',
   ];
 
-  if (project.progressHistory && project.progressHistory.length > 0) {
-    project.progressHistory.forEach((h, i) => {
-      rows.push([
-        `Milestone Log #${i + 1}`,
-        `${h.progress}% on ${new Date(h.updatedAt).toLocaleDateString()}`,
-        `${h.note || ''} (By: ${h.updatedBy || 'Admin'})`,
-      ]);
-    });
-  }
-
-  const escape = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
-  const csv = [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
+  const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\uFEFF' + [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
   return {
     data: csv,
     contentType: format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv',
