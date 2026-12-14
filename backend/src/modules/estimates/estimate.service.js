@@ -283,7 +283,7 @@ async function createEstimate(data, user, ipAddress) {
     const minJobThreshold = clientCalc.minJob || 3000;
     const isBelowFloor = pureCalculated < minJobThreshold;
     // Customer estimates enforce the $3,000 minimum automatically; contractors can toggle ON/OFF
-    const applyMinJob = user.role === ROLES.CONTRACTOR ? (data.applyMinJobPrice === true) : true;
+    const applyMinJob = data.applyMinJobPrice === true;
 
     const floorAmount = clientCalc.floorTotal || Math.max(pureCalculated, minJobThreshold);
     const chosenBase = applyMinJob ? floorAmount : pureCalculated;
@@ -985,11 +985,9 @@ async function updateEstimate(id, payload = {}, user, ipAddress) {
     estimate.photos = incomingPhotos;
   }
 
-  const applyMinJob = user.role === ROLES.CONTRACTOR
-    ? (payload.applyMinJobPrice !== undefined
-      ? Boolean(payload.applyMinJobPrice)
-      : Boolean(estimate.pricingSnapshot?.applyMinJobPrice))
-    : true;
+  const applyMinJob = payload.applyMinJobPrice !== undefined
+    ? Boolean(payload.applyMinJobPrice)
+    : Boolean(estimate.pricingSnapshot?.applyMinJobPrice);
 
   const pureCalculated = clientCalc.calculatedTotal || clientCalc.rawSubtotal || clientCalc.total || 3000;
   const minJobThreshold = clientCalc.minJob || 3000;

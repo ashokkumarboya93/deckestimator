@@ -1,10 +1,10 @@
 # Deck Restoration Plus (DRP) — Estimator & Platform Command Center
 
 [![Node.js](https://img.shields.io/badge/Node.js-v20%2B-green.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.x-purple.svg)](https://vitejs.dev/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-brightgreen.svg)](https://www.mongodb.com/)
-[![Railway](https://img.shields.io/badge/Railway-Production%20Live-blueviolet.svg)](https://deckestimatorplus.up.railway.app)
+[![Railway](https://img.shields.io/badge/Railway-Production%20Live-blueviolet.svg)](https://deckestimator.up.railway.app)
 
 An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and Contractor Management Platform** built with a modular Node.js/Express + MongoDB backend and a React + Vite single-page frontend.
 
@@ -13,8 +13,8 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 ## 🌐 Live Production & Preferred Domain
 
 - **Preferred Production Domain:** `https://deckestimatorplus.com`
-- **Web Application (Railway):** [https://deckestimatorplus.up.railway.app](https://deckestimatorplus.up.railway.app)
-- **REST API & Health Check (Backend):** [https://deckestimatorplus-api.up.railway.app/api/v1/health](https://deckestimatorplus-api.up.railway.app/api/v1/health)
+- **Web Application (Railway):** [https://deckestimator.up.railway.app](https://deckestimator.up.railway.app)
+- **REST API & Health Check (Backend):** [https://deckestimator-api.up.railway.app/api/v1/health](https://deckestimator-api.up.railway.app/api/v1/health)
 
 ---
 
@@ -32,9 +32,9 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 ## 🌟 Core Portals & Capabilities
 
 ### 1. 🏡 Customer Portal
-- **Continuous Deck Restoration Estimator**: Real-time calculation engine supporting deck shapes, linear railings (`4 sq ft/LF`), count-based stair steps (`12 sq ft/step`), fascia, posts, joists, pergola, privacy walls, wood species modifiers, elevation access tiers, and stacked-finish add-ons.
+- **Continuous Deck Restoration Estimator**: Real-time calculation engine supporting deck shapes, linear railings (`4 sq ft/LF`), count-based stair steps (`12 sq ft/step`), fascia, posts, joists, pergola, privacy walls, wood species modifiers, elevation access tiers, and stacked-finish add-ons, with mandatory Project / Deck Name validation.
 - **Deck Condition & Photo Assessment**: Upload daylight deck photos, report structural conditions (good, weathered, mold, peeling, cracked, loose, rotted, warped, water-damaged), and convert estimates directly into verified booking inquiries (`Estimation Service`) synced with Admin Leads and Projects.
-- **Role-Isolated Estimate Output**: Customers receive a clean, transparent single-number total with the **$3,000 minimum job price (2027 standard)** automatically applied, plus one-click **PDF** and **Excel** exports.
+- **Role-Isolated Estimate Output & Horizontal Excel Exports**: Customers receive a clean, transparent single-number total with a **checkbox-based $3,000 minimum job price (2027 standard)** toggle (showing the pure calculated price by default until checked), plus one-click **PDF** and **horizontal-column Excel/CSV** exports (single & batch).
 - **Profile & Self-Service Account Deletion**: Manage contact details, address, avatar, password, or permanently delete account from MongoDB.
 
 ### 2. 🔨 Contractor Portal
@@ -48,7 +48,7 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 - **Live Executive Dashboard**: Real-time KPIs, growth percentages, activity trends, and resilient database count fallbacks so metrics never drop to zero.
 - **User Management & Dossier Profiles**: Multi-tab user directory (`Active`, `Blocked`, `Inactive`), bulk/individual permanent DB deletion (allowing clean email re-registration), block/unblock moderation, and full user dossier pages with real estimates, decks, enquiries, and direct PDF downloads.
 - **Verification & Progress**: Review contractor applications, compliance documents, and wholesale discount requests with live sidebar alert bubbles.
-- **Lead Management & 4-Stage Projects**: Differentiated `Reach Out` vs. `Estimation Service` lead routing, uploaded photo inspection, PDF/CSV/Excel exports, and live stage updates synced to Customer/Contractor portals.
+- **Lead Management & 4-Stage Projects**: Differentiated `Reach Out` / `Support` vs. `Estimation Service` lead routing (every Reach Out, Support, and Contact Us submission creates a dedicated Lead record), uploaded photo inspection, horizontal-column PDF/CSV/Excel exports, and live stage updates synced to Customer/Contractor portals.
 - **Pricing & Discounts Tuning Engine**: Live editing of Master Rates (`$250/hr`, `$3,000` minimum job floor, `$200` travel fee, `100 sq. ft./gal` cleaners & `150 sq. ft./gal` stain coverage), 12-cell Base Rate Card Matrix, Wood Species, Deck Components, Scope of Work production speeds, and Individual Contractor Trade Discount tuning.
 - **Reports, Analytics & Audit Trail**: Real-time revenue analytics, leads & projects charts, contractor leaderboard, catalog/wood demand plots, and a **System Audit Trail** with concise summaries and **See More / See Less** expansion.
 - **System Settings & Targeted Notifications**: Search and multi-select specific customers/contractors by name, email, phone, or company to dispatch in-app notifications, configure contact channels, and monitor database diagnostics.
@@ -57,11 +57,9 @@ An enterprise-grade, full-stack **Deck Restoration Estimator, Lead Dispatch, and
 ---
 
 ## 🔐 Authentication, Security & UX Enhancements
-- **Mandatory Mobile Phone Number** on both Customer and Contractor registration.
-- **Static Password Reset Assistance**: Displays support contact instructions (`support@deckestimatorplus.com`, `(866) 440-DECK`) while domain mail is being configured.
-- **First-Time Welcome Modal**: Role-tailored onboarding modal displayed once per newly registered user account.
-- **Global Scroll-to-Top**: Every route transition resets scroll position to `(0, 0)`.
-- **Pure CSS V-Grade Triple Dots Loader**: Lightweight `.ld-dots` indicator on authentication and action flows.
+- **Hardened Authentication & RBAC**: Bcrypt password hashing, 8-character minimum signup validation, per-module `requireAdminPermission` enforcement, protected private `/uploads` routes, and static support contact notice (`support@deckestimatorplus.com`, `(866) 440-DECK`) for password assistance.
+- **User-Isolated Notifications**: Newly registered accounts start with 0 notifications; includes per-notification dismiss (`✕`), Mark All Read, and Clear All actions.
+- **Resilient Route Loading**: `lazyWithRetry` + `RouteErrorBoundary` stale-chunk auto-recovery, top-bar route loading indicator, and global scroll-to-top on navigation.
 
 ---
 

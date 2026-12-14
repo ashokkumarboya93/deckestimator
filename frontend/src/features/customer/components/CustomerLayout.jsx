@@ -16,6 +16,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
   clearAllNotifications,
+  deleteNotification,
 } from '../api/notificationsApi';
 import RouteLoadingFallback from '../../../components/common/RouteLoadingFallback';
 import mainLogoDeck from '../../../assets/images/MainLodo.png';
@@ -31,9 +32,6 @@ export default function CustomerLayout() {
   const location = useLocation();
 
   const isBlocked = user?.accountStatus === 'blocked' || user?.status === 'blocked';
-  if (isBlocked) {
-    return <BlockedAccountPortal user={user} />;
-  }
 
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 1024 : false));
   const [isSmallMobile, setIsSmallMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 640 : false));
@@ -145,6 +143,21 @@ export default function CustomerLayout() {
     }
   };
 
+  const handleDismissNotification = async (e, notif) => {
+    e.stopPropagation();
+    const id = notif._id || notif.id;
+    if (!id) return;
+    setNotifications((prev) => prev.filter((n) => (n._id || n.id) !== id));
+    if (!notif.isRead) {
+      setUnreadNotifications((prev) => Math.max(0, prev - 1));
+    }
+    try {
+      await deleteNotification(id);
+    } catch {
+      fetchRealNotifications();
+    }
+  };
+
   const handleNotificationClick = async (notif) => {
     if (!notif.isRead && notif._id) {
       try {
@@ -188,6 +201,10 @@ export default function CustomerLayout() {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  if (isBlocked) {
+    return <BlockedAccountPortal user={user} />;
+  }
 
   const handleLogout = async () => {
     await logout();
@@ -645,37 +662,58 @@ export default function CustomerLayout() {
                           key={n._id || n.id}
                           style={{
                             ...styles.notifItem,
-                            backgroundColor: n.isRead ? 'transparent' : '#F0F9FF',
+                            backgroundColor: n.isRead ? '#FFFFFF' : '#F0F7FF',
+                            borderLeft: n.isRead ? '3px solid transparent' : '3px solid #034EA2',
+                            padding: '12px 14px',
                           }}
                           onClick={() => handleNotificationClick(n)}
                         >
-                          <div
-                            style={{
-                              ...styles.notifDot,
-                              backgroundColor: n.isRead ? '#94A3B8' : '#0284C7',
-                            }}
-                          />
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                              <p style={{ ...styles.notifTitle, fontWeight: n.isRead ? '600' : '800' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '4px' }}>
+                              <p style={{ ...styles.notifTitle, fontWeight: n.isRead ? '600' : '800', color: n.isRead ? '#1E293B' : '#034EA2', lineHeight: 1.35 }}>
                                 {n.title}
                               </p>
-                              {n.category && (
-                                <span style={{ fontSize: '9px', fontWeight: '700', color: '#0284C7', textTransform: 'uppercase', flexShrink: 0 }}>
-                                  {n.category}
-                                </span>
-                              )}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                                {n.createdAt && (
+                                  <span style={{ fontSize: '10px', color: '#94A3B8', whiteSpace: 'nowrap' }}>
+                                    {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDismissNotification(e, n)}
+                                  aria-label="Remove notification"
+                                  title="Remove notification"
+                                  style={{
+                                    background: 'transparent',
+                                    border: 'none',
+                                    color: '#94A3B8',
+                                    cursor: 'pointer',
+                                    padding: '2px 5px',
+                                    borderRadius: '4px',
+                                    fontSize: '13px',
+                                    lineHeight: 1,
+                                    fontWeight: 700,
+                                  }}
+                                  onMouseEnter={(e) => { e.currentTarget.style.color = '#DC2626'; e.currentTarget.style.backgroundColor = '#FEE2E2'; }}
+                                  onMouseLeave={(e) => { e.currentTarget.style.color = '#94A3B8'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                                >
+                                  ✕
+                                </button>
+                              </div>
                             </div>
-                            <p style={styles.notifTime}>{n.message}</p>
-                            <span style={{ fontSize: '10px', color: '#94a3b8' }}>
-                              {n.createdAt ? new Date(n.createdAt).toLocaleDateString() : 'Recent'}
-                            </span>
+                            <p style={{ ...styles.notifTime, lineHeight: 1.45, color: '#475569' }}>{n.message}</p>
+                            {n.category && (
+                              <span style={{ display: 'inline-block', marginTop: '5px', fontSize: '9px', fontWeight: '700', color: '#0284C7', backgroundColor: '#E0F2FE', padding: '2px 6px', borderRadius: '4px', textTransform: 'uppercase' }}>
+                                {n.category}
+                              </span>
+                            )}
                           </div>
                         </div>
                       ))
                     ) : (
-                      <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94a3b8', fontSize: '12px' }}>
-                        No new notifications
+                      <div style={{ padding: '28px 16px', textAlign: 'center', color: '#94A3B8', fontSize: '12.5px' }}>
+                        You&apos;re all caught up — no notifications
                       </div>
                     )}
                   </div>

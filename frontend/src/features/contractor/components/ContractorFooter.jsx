@@ -7,7 +7,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import mainLogo from '../../../assets/images/MainLodo.png';
-import OperatingHoursBlock from '../../../components/OperatingHoursBlock';
 import { useContactChannels } from '../../../utils/contactChannels';
 
 const SOCIAL_LINKS = [
@@ -62,17 +61,6 @@ const SOCIAL_LINKS = [
       </svg>
     ),
   },
-];
-
-const SITE_MAP_LINKS = [
-  { label: 'Home', href: 'https://www.deckrestorationplus.com/home' },
-  { label: 'About', href: 'https://www.deckrestorationplus.com/about-drp' },
-  { label: 'Services', href: 'https://www.deckrestorationplus.com/services' },
-  { label: 'Shop / Supplies', href: 'https://www.deckrestorationplus.com/shop' },
-  { label: 'Portfolio', href: 'https://www.deckrestorationplus.com/portfolio' },
-  { label: 'Blog', href: 'https://www.deckrestorationplus.com/blog' },
-  { label: 'Distributors', href: 'https://www.deckrestorationplus.com/distributors' },
-  { label: 'Manual', href: 'https://www.deckrestorationplus.com/shop/p/manual' },
 ];
 
 const styles = {
@@ -296,10 +284,10 @@ export default function ContractorFooter() {
             </div>
           </div>
 
-          {/* Column 2: Contractor Portal & Site Map */}
+          {/* Column 2: Quick Navigation */}
           <div className="drp-footer-col">
             <div style={styles.headerBlock}>
-              <h4 style={styles.colTitle}>Portal &amp; Site Map</h4>
+              <h4 style={styles.colTitle}>Navigation</h4>
               <div style={styles.titleUnderline} />
             </div>
             <ul className="drp-portal-links-grid">
@@ -309,19 +297,6 @@ export default function ContractorFooter() {
               <li><Link to="/contractor/discounts-earnings" className="drp-footer-link">Discounts &amp; Earnings</Link></li>
               <li><Link to="/contractor/profile" className="drp-footer-link">Profile Settings</Link></li>
             </ul>
-            <div className="drp-sitemap-grid">
-              {SITE_MAP_LINKS.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="drp-sitemap-link"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Column 3: Official Contact */}
@@ -343,14 +318,14 @@ export default function ContractorFooter() {
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span>{contact.companyName || 'Deck Restoration Plus'} &bull; {contact.businessAddress || '152 Indian Mills Road, Unit #B, Shamong, NJ 08088'}</span>
+                <span>{contact.businessAddress || '152 Indian Mills Road, Unit #B, Shamong, NJ 08088'}</span>
               </a>
 
               <a href={`tel:${phoneClean || '16092683436'}`} className="drp-footer-link" title="Call Main Office">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E08131" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-                <span>Office: {contact.supportPhone || '(609) 268-3436'} | Toll-Free: (866) 440-3325</span>
+                <span>{contact.supportPhone || '(609) 268-3436'} &bull; (866) 440-DECK</span>
               </a>
 
               {waClean && (
@@ -372,7 +347,7 @@ export default function ContractorFooter() {
             </div>
           </div>
 
-          {/* Column 4: DRP Certified & Policies */}
+          {/* Column 4: DRP Certified */}
           <div className="drp-footer-col">
             <div style={styles.certifiedBadgeCard}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -386,11 +361,8 @@ export default function ContractorFooter() {
                 </div>
               </div>
             </div>
-
-            <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px 12px' }}>
-              <a href="https://www.deckrestorationplus.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="drp-sitemap-link">Privacy Policy</a>
-              <a href="https://www.deckrestorationplus.com/refund-policy" target="_blank" rel="noopener noreferrer" className="drp-sitemap-link">Refund Policy</a>
-              <a href="https://www.deckrestorationplus.com/terms-of-use" target="_blank" rel="noopener noreferrer" className="drp-sitemap-link">Terms of Use</a>
+            <div style={{ marginTop: '8px', fontSize: '11px', color: '#94A3B8' }}>
+              {contact.operatingHours || 'Mon-Fri, 8:00 AM - 5:00 PM ET'}
             </div>
           </div>
         </div>

@@ -4,12 +4,36 @@
 // Replaces the default React Router dev crash screen with a clean,
 // branded fallback offering safe recovery actions to Dashboard / Home.
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useRouteError, useNavigate, isRouteErrorResponse } from 'react-router-dom';
+import RouteLoadingFallback from './RouteLoadingFallback';
 
 export default function RouteErrorBoundary() {
   const error = useRouteError();
   const navigate = useNavigate();
+
+  const errMsg = error instanceof Error ? error.message : String(error?.data?.message || '');
+  const isStaleChunk =
+    errMsg.includes('Failed to fetch dynamically imported module') ||
+    errMsg.includes('Importing a module script failed') ||
+    errMsg.includes('Loading chunk');
+
+  useEffect(() => {
+    if (!isStaleChunk || typeof window === 'undefined') return;
+    try {
+      const key = 'drp_eb_chunk_reload';
+      if (sessionStorage.getItem(key) !== window.location.pathname) {
+        sessionStorage.setItem(key, window.location.pathname);
+        window.location.reload();
+      }
+    } catch {
+      window.location.reload();
+    }
+  }, [isStaleChunk]);
+
+  if (isStaleChunk) {
+    return <RouteLoadingFallback />;
+  }
 
   let title = 'Something went wrong loading this page';
   let detail = 'An unexpected display error occurred. Please reload or return to your portal home.';

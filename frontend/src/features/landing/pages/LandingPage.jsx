@@ -1954,35 +1954,26 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Col 2: Official Site Map (from deckandwoodstain.com) */}
+          {/* Col 2: Quick Navigation */}
           <div style={styles.footerCol}>
-            <h4 style={styles.footerColHeading}>Site Map</h4>
+            <h4 style={styles.footerColHeading}>Explore</h4>
             <ul style={styles.footerList}>
               <li><a href="https://www.deckrestorationplus.com/home" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Home</a></li>
               <li><a href="https://www.deckrestorationplus.com/about-drp" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">About Us</a></li>
-              <li><a href="https://www.deckrestorationplus.com/services" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Deck Restoration</a></li>
-              <li><a href="https://www.deckrestorationplus.com/services" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Log Home Restoration</a></li>
-              <li><a href="https://www.deckrestorationplus.com/services" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">House &amp; Roof Washing</a></li>
-              <li><a href="https://www.deckrestorationplus.com/shop" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Supplies &amp; Products</a></li>
-              <li><a href="https://www.deckrestorationplus.com/portfolio" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Project Portfolio</a></li>
-              <li><a href="https://www.deckrestorationplus.com/blog" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Educational Blog</a></li>
-              <li><a href="https://www.deckrestorationplus.com/shop/p/manual" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Restoration Manual</a></li>
+              <li><a href="https://www.deckrestorationplus.com/services" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Services</a></li>
+              <li><a href="https://www.deckrestorationplus.com/portfolio" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Portfolio</a></li>
+              <li><a href="https://www.deckrestorationplus.com/shop" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Supplies</a></li>
             </ul>
           </div>
 
-          {/* Col 3: Policies & Portals (De-duplicated) */}
+          {/* Col 3: Portals & Legal */}
           <div style={styles.footerCol}>
-            <h4 style={styles.footerColHeading}>Policies &amp; Legal</h4>
+            <h4 style={styles.footerColHeading}>Portals &amp; Legal</h4>
             <ul style={styles.footerList}>
+              <li><Link to="/login" style={styles.footerLink} className="drp-footer-link">Deck Estimator Login</Link></li>
+              <li><Link to="/register" style={styles.footerLink} className="drp-footer-link">Register Account</Link></li>
               <li><a href="https://www.deckrestorationplus.com/privacy-policy" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Privacy Policy</a></li>
-              <li><a href="https://www.deckrestorationplus.com/refund-policy" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Refund Policy</a></li>
               <li><a href="https://www.deckrestorationplus.com/terms-of-use" target="_blank" rel="noopener noreferrer" style={styles.footerLink} className="drp-footer-link">Terms of Use</a></li>
-            </ul>
-
-            <h4 style={{ ...styles.footerColHeading, marginTop: '22px' }}>Estimator Portals</h4>
-            <ul style={styles.footerList}>
-              <li><Link to="/login" style={styles.footerLink} className="drp-footer-link">Deck Estimator Calculator</Link></li>
-              <li><Link to="/register" style={styles.footerLink} className="drp-footer-link">Contractor &amp; Customer Registration</Link></li>
             </ul>
           </div>
 

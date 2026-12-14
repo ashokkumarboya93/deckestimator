@@ -23,6 +23,10 @@ app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), {
   maxAge: '1y',
   immutable: true,
 }));
+// Never fall through missing hashed /assets/* requests to index.html
+app.use('/assets', (req, res) => {
+  res.status(404).type('text/plain').send('Asset not found');
+});
 
 // Serve other static files (favicons, robots, etc.) with moderate cache
 app.use(express.static(path.join(__dirname, 'dist'), {

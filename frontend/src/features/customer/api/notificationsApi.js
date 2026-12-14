@@ -26,9 +26,15 @@ export async function clearAllNotifications() {
   return res?.data || res;
 }
 
+export async function deleteNotification(id) {
+  const res = await apiClient(`/notifications/${id}`, { method: 'DELETE' });
+  return res?.data || res;
+}
+
 export const notificationsApi = {
   getMyNotifications,
   markNotificationRead,
   markAllNotificationsRead,
   clearAllNotifications,
+  deleteNotification,
 };

@@ -167,6 +167,8 @@ async function createCustomerLead(customerUser, payload) {
     console.error('AuditLog Error:', err.message);
   }
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 
@@ -241,6 +243,8 @@ async function getLeadById(leadId, requestingUser) {
     throw error;
   }
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 
@@ -520,6 +524,8 @@ async function contractorAcceptLead(leadId, contractorUserId, notes = '') {
     console.error('AuditLog Error:', err.message);
   }
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 
@@ -593,6 +599,8 @@ async function contractorRejectLead(leadId, contractorUserId, reason) {
     console.error('AuditLog Error:', err.message);
   }
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 
@@ -676,6 +684,8 @@ async function contractorUpdateStatus(leadId, contractorUserId, { status, notes 
     console.error('AuditLog Error:', err.message);
   }
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 
@@ -727,6 +737,8 @@ async function adminCloseOrCancelLead(leadId, adminUser, { action, reason }) {
     console.error('AuditLog Error:', err.message);
   }
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 
@@ -850,8 +862,12 @@ async function submitReachOutEnquiry(user, payload = {}) {
   }
 
   const userType = isContractor ? 'Contractor' : 'Customer';
-  const defaultSource = payload.estimateId ? 'Estimation Service' : 'Reach Out';
+  const isSupportReq = payload.leadSource === 'support' || /support/i.test(payload.contactSource || '');
+  const defaultSource = payload.estimateId ? 'Estimation Service' : (isSupportReq ? 'Support' : 'Reach Out');
   const source = payload.estimateId ? 'Estimation Service' : (payload.contactSource || defaultSource);
+  const resolvedLeadSource = payload.estimateId
+    ? (isContractor ? LEAD_SOURCE.CONTRACTOR_PORTAL : LEAD_SOURCE.ESTIMATE_ENQUIRY)
+    : (isSupportReq ? LEAD_SOURCE.SUPPORT : LEAD_SOURCE.REACH_OUT);
   const resolvedName = (payload.fullName || user.fullName || userType).trim();
   const resolvedEmail = (payload.email || user.email || '').trim().toLowerCase();
   const resolvedPhone = (payload.phone || user.phone || user.phoneNumber || '').trim();
@@ -928,7 +944,8 @@ async function submitReachOutEnquiry(user, payload = {}) {
     };
   }
 
-  let lead = await Lead.findOne(query).sort({ createdAt: -1 });
+  // Merge only when tied to a specific estimateId; Reach Out / Support / Contact Us always create a separate record
+  let lead = payload.estimateId ? await Lead.findOne(query).sort({ createdAt: -1 }) : null;
   const now = new Date();
   const finalSubject = subjectText || `${source} Enquiry`;
 
@@ -940,6 +957,7 @@ async function submitReachOutEnquiry(user, payload = {}) {
     lead.contactCount = (lead.contactCount || 1) + 1;
     lead.latestContactDate = now;
     lead.contactSource = source;
+    lead.leadSource = resolvedLeadSource;
     lead.priority = 'HOT';
     if (isCustomer) {
       lead.customerSnapshot = {
@@ -977,6 +995,7 @@ async function submitReachOutEnquiry(user, payload = {}) {
       leadNumber: generateLeadNumber(),
       userType,
       contactSource: source,
+      leadSource: resolvedLeadSource,
       contactCount: 1,
       firstContactDate: now,
       latestContactDate: now,
@@ -1072,6 +1091,8 @@ async function submitReachOutEnquiry(user, payload = {}) {
     })
     .catch(() => {});
 
+  global.__leadsCountsCache = null;
+  global.__adminAlertsCache = null;
   return lead;
 }
 

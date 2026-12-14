@@ -15,7 +15,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { getEstimates, deleteEstimate, bulkDeleteEstimates, requestProjectEstimate } from '../../customer/api/estimatesApi';
-import { downloadEstimatePdf, downloadEstimateExcel } from '../../../utils/reportExport';
+import { downloadEstimatePdf, downloadEstimateExcel, downloadBatchEstimatesExcel } from '../../../utils/reportExport';
 import contractorBannerBg from '../../../assets/images/Banner_BG_img.png';
 import { OPERATING_HOURS_PRINT_LINES } from '../../../constants/operatingHours';
 import { SkeletonTable, SkeletonShimmer } from '../../../components/common';
@@ -364,8 +364,9 @@ export default function ContractorProjectsPage() {
   // Batch Export Excel / CSV
   const handleBatchExportExcel = () => {
     const selectedEsts = estimates.filter((e) => selectedIds.includes(e._id || e.id));
-    selectedEsts.forEach((est) => downloadEstimateExcel(est, user));
-    setSuccessToast(`Exported ${selectedEsts.length} Excel dossiers.`);
+    if (selectedEsts.length === 0) return;
+    downloadBatchEstimatesExcel(selectedEsts, user);
+    setSuccessToast(`Exported ${selectedEsts.length} projects to Excel.`);
   };
 
   // Batch Delete (Single fast atomic API request)

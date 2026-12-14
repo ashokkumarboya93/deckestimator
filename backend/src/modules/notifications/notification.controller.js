@@ -40,10 +40,20 @@ async function clearAllNotifications(req, res, next) {
   }
 }
 
+async function dismissNotification(req, res, next) {
+  try {
+    const data = await notificationService.dismissSingleNotification(req.params.id, req.user);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getMyNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   clearAllNotifications,
+  dismissNotification,
 };
 

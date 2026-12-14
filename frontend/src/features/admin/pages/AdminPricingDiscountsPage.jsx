@@ -2513,8 +2513,8 @@ const styles = {
   tabBar: {
     display: 'flex',
     gap: '8px',
-    borderBottom: '2px solid #E2E8F0',
     marginBottom: '20px',
+    paddingBottom: '2px',
     overflowX: 'auto',
   },
   tabBtn: {
@@ -2528,9 +2528,9 @@ const styles = {
     fontWeight: '700',
     fontSize: '13px',
     cursor: 'pointer',
-    borderBottom: '2px solid transparent',
-    marginBottom: '-2px',
-    transition: 'all 0.15s ease',
+    borderBottom: '2.5px solid transparent',
+    transition: 'color 0.22s ease, border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.22s ease',
+    borderRadius: '8px 8px 0 0',
     whiteSpace: 'nowrap',
   },
   activeTabBtn: {
@@ -2544,10 +2544,10 @@ const styles = {
     fontWeight: '900',
     fontSize: '13px',
     cursor: 'pointer',
-    borderBottom: '3px solid #034EA2',
-    marginBottom: '-2px',
+    borderBottom: '2.5px solid #034EA2',
     borderRadius: '8px 8px 0 0',
     boxShadow: '0 -2px 6px rgba(0,0,0,0.02)',
+    transition: 'color 0.22s ease, border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.22s ease',
     whiteSpace: 'nowrap',
   },
   tabContentCard: {

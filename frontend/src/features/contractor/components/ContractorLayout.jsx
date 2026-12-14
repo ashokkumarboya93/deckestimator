@@ -17,6 +17,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
   clearAllNotifications,
+  deleteNotification,
 } from '../../customer/api/notificationsApi';
 import RouteLoadingFallback from '../../../components/common/RouteLoadingFallback';
 import mainLogo from '../../../assets/images/MainLodo.png';
@@ -31,9 +32,6 @@ export default function ContractorLayout() {
   const location = useLocation();
 
   const isBlocked = user?.accountStatus === 'blocked' || user?.status === 'blocked';
-  if (isBlocked) {
-    return <BlockedAccountPortal user={user} />;
-  }
 
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 1024 : false));
@@ -144,6 +142,21 @@ export default function ContractorLayout() {
     }
   };
 
+  const handleDismissNotification = async (e, notif) => {
+    e.stopPropagation();
+    const id = notif._id || notif.id;
+    if (!id) return;
+    setNotifications((prev) => prev.filter((n) => (n._id || n.id) !== id));
+    if (!notif.isRead) {
+      setUnreadNotifications((prev) => Math.max(0, prev - 1));
+    }
+    try {
+      await deleteNotification(id);
+    } catch {
+      fetchRealNotifications();
+    }
+  };
+
   const handleNotificationClick = async (notif) => {
     if (!notif.isRead && notif._id) {
       try {
@@ -227,6 +240,10 @@ export default function ContractorLayout() {
       mounted = false;
     };
   }, []);
+
+  if (isBlocked) {
+    return <BlockedAccountPortal user={user} />;
+  }
 
   const handleLogout = async () => {
     await logout();
@@ -677,8 +694,11 @@ export default function ContractorLayout() {
                 <div
                   style={{
                     ...styles.notifDropdown,
-                    width: isSmallMobile ? 'min(320px, calc(100vw - 24px))' : '336px',
+                    width: isSmallMobile ? 'min(340px, calc(100vw - 24px))' : '365px',
                     right: isSmallMobile ? '-42px' : 0,
+                    borderRadius: '14px',
+                    boxShadow: '0 14px 36px rgba(15, 23, 42, 0.14)',
+                    border: '1px solid #E2E8F0',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #F1F5F9', gap: '8px' }}>
@@ -709,10 +729,10 @@ export default function ContractorLayout() {
                     </div>
                   </div>
 
-                  <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                  <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
                     {notifications.length === 0 ? (
-                      <div style={{ padding: '24px 16px', textAlign: 'center', color: '#94A3B8', fontSize: '12px' }}>
-                        No new notifications
+                      <div style={{ padding: '28px 16px', textAlign: 'center', color: '#94A3B8', fontSize: '12.5px' }}>
+                        You&apos;re all caught up — no notifications
                       </div>
                     ) : (
                       notifications.map((notif) => (
@@ -720,24 +740,48 @@ export default function ContractorLayout() {
                           key={notif._id || notif.id}
                           onClick={() => handleNotificationClick(notif)}
                           style={{
-                            padding: '10px 14px',
-                            borderBottom: '1px solid #F8FAFC',
+                            padding: '12px 14px',
+                            borderBottom: '1px solid #F1F5F9',
+                            borderLeft: notif.isRead ? '3px solid transparent' : '3px solid #034EA2',
                             backgroundColor: notif.isRead ? '#FFFFFF' : '#F0F7FF',
                             cursor: 'pointer',
                             transition: 'background-color 0.15s ease',
                           }}
-                          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F1F5F9'; }}
+                          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#F8FAFC'; }}
                           onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = notif.isRead ? '#FFFFFF' : '#F0F7FF'; }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '700', color: notif.isRead ? '#334155' : '#034EA2' }}>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+                            <span style={{ fontSize: '12.5px', fontWeight: notif.isRead ? '600' : '800', color: notif.isRead ? '#1E293B' : '#034EA2', lineHeight: 1.35 }}>
                               {notif.title || 'Platform Notification'}
                             </span>
-                            <span style={{ fontSize: '10px', color: '#94A3B8' }}>
-                              {notif.createdAt ? new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                              <span style={{ fontSize: '10px', color: '#94A3B8', whiteSpace: 'nowrap' }}>
+                                {notif.createdAt ? new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => handleDismissNotification(e, notif)}
+                                aria-label="Remove notification"
+                                title="Remove notification"
+                                style={{
+                                  background: 'transparent',
+                                  border: 'none',
+                                  color: '#94A3B8',
+                                  cursor: 'pointer',
+                                  padding: '2px 5px',
+                                  borderRadius: '4px',
+                                  fontSize: '13px',
+                                  lineHeight: 1,
+                                  fontWeight: 700,
+                                }}
+                                onMouseEnter={(e) => { e.currentTarget.style.color = '#DC2626'; e.currentTarget.style.backgroundColor = '#FEE2E2'; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.color = '#94A3B8'; e.currentTarget.style.backgroundColor = 'transparent'; }}
+                              >
+                                ✕
+                              </button>
+                            </div>
                           </div>
-                          <p style={{ margin: 0, fontSize: '11.5px', color: '#64748B', lineHeight: '1.4' }}>
+                          <p style={{ margin: 0, fontSize: '11.5px', color: '#475569', lineHeight: '1.45' }}>
                             {notif.message}
                           </p>
                         </div>

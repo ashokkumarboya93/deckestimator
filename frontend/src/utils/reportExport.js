@@ -535,10 +535,31 @@ export async function downloadEstimatePdf(est = {}, cust = {}) {
   setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
 }
 
-/**
- * Download Official Estimate CSV / Excel Dossier
- */
-export function downloadEstimateExcel(est = {}, cust = {}) {
+const ESTIMATE_EXCEL_HEADERS = [
+  'Reference Number',
+  'Date Generated',
+  'Project Name',
+  'Customer Name',
+  'Customer Email',
+  'Customer Phone',
+  'Property Location',
+  'Deck Shape',
+  'Dimensions',
+  'Floor Area (sq ft)',
+  'Billable Area (sq ft)',
+  'Wood Species',
+  'Elevation Tier',
+  'Existing Coating',
+  'Services Selected',
+  'Surface Conditions',
+  'Calculated Total ($)',
+  'Minimum Job Floor ($)',
+  'Minimum Applied',
+  'Final Estimate Total ($)',
+  'Status',
+];
+
+function extractEstimateExcelRow(est = {}, cust = {}) {
   const refNum =
     est.estimateNumber ||
     est.estimateReference ||
@@ -548,71 +569,114 @@ export function downloadEstimateExcel(est = {}, cust = {}) {
     `DP-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
 
   const customerName = cust.fullName || cust.name || est.customerName || est.name || 'Valued Deck Owner';
-  const customerEmail = cust.email || est.userEmail || est.email || 'customer@deckrestorationplus.com';
-  const customerPhone = cust.phone || cust.phoneNumber || est.userPhone || est.phone || '(856) 678-3325';
+  const customerEmail = cust.email || est.userEmail || est.email || 'support@deckestimatorplus.com';
+  const rawPhone = String(cust.phone || cust.phoneNumber || est.userPhone || est.phone || '(609) 268-3436').trim();
+  const customerPhone = /^\d{7,}$/.test(rawPhone) ? ` ${rawPhone}` : rawPhone;
 
   const projectName = est.projectName || est.title || est.deckDetails?.projectName || 'Deck Restoration Project';
+  const snap = est.pricingSnapshot || {};
   const totalAmount =
     typeof est.total === 'number'
       ? est.total
       : typeof est.totalAmount === 'number'
       ? est.totalAmount
       : 3000;
+  const calculatedTotal =
+    typeof est.calculatedTotal === 'number'
+      ? est.calculatedTotal
+      : typeof snap.calculatedTotal === 'number'
+      ? snap.calculatedTotal
+      : totalAmount;
+  const minFloor = est.minJobAmount || snap.minimumJobPrice || 3000;
+  const minApplied = Boolean(snap.applyMinJobPrice && calculatedTotal < minFloor);
 
-  const snap = est.pricingSnapshot || {};
   const length = est.length || est.deckDetails?.length || 20;
   const width = est.width || est.deckDetails?.width || 20;
   const floorArea = est.floorArea || est.deckDetails?.areaSqFt || (Number(length) * Number(width)) || 400;
+  const locationStr =
+    est.location ||
+    [est.city || est.deckDetails?.city, est.state || est.deckDetails?.state].filter(Boolean).join(', ') ||
+    'Location Pending';
 
-  const rows = [
-    ['DECK RESTORATION PLUS — OFFICIAL ESTIMATE DOSSIER', ''],
-    ['Reference Number', refNum],
-    ['Date Generated', new Date().toISOString()],
-    ['', ''],
-    ['CUSTOMER INFORMATION', ''],
-    ['Customer Name', customerName],
-    ['Customer Email', customerEmail],
-    ['Customer Phone', customerPhone],
-    ['', ''],
-    ['PROJECT SITE & SPECIFICATIONS', ''],
-    ['Project Name', projectName],
-    ['Deck Shape', est.shape || est.deckShape || 'Rectangle'],
-    ['Dimensions', `${length} ft x ${width} ft`],
-    ['Floor Area', `${floorArea} sq ft`],
-    ['Billable Surface Area', `${snap.A || floorArea} sq ft`],
-    ['Wood Species', est.woodSpecies || 'Pressure Treated Pine'],
-    ['Elevation Tier', est.height || est.accessType || 'Ground Level (0-4 ft)'],
-    ['Existing Coating', est.existingCoating || 'None / Bare'],
-    ['Services Selected', (() => {
-      const rawSvcs = est.services || est.selectedServices || est.deckDetails?.services || snap.services || ['Deep Cleaning', 'Sealing'];
-      const arr = Array.isArray(rawSvcs) ? rawSvcs : [rawSvcs];
-      return arr.map((s) => (typeof s === 'object' && s ? (s.serviceName || s.name || s.label || s.serviceKey || '') : String(s || ''))).filter(Boolean).join('; ') || 'Standard Restoration';
-    })()],
-    ['Surface Conditions', (() => {
-      const rawConds = est.conditions || est.visibleConditions || est.deckDetails?.visibleConditions || ['Standard Weathered'];
-      const arr = Array.isArray(rawConds) ? rawConds : [rawConds];
-      return arr.map((c) => (typeof c === 'object' && c ? (c.label || c.name || '') : String(c || ''))).filter(Boolean).join('; ') || 'Standard Weathered';
-    })()],
-    ['', ''],
-    ['FINANCIAL SUMMARY', ''],
-    ['Guaranteed Estimate Total', `$${Number(totalAmount).toFixed(2)}`],
-    ['Standard Mobilization Floor', '$3,000.00'],
-    ['Quality Guarantee', 'Certified Exterior Wood Restoration Specialists'],
-    ['Company Contact', 'Deck Restoration Plus • (856) 678-3325 • estimates@deckrestorationplus.com'],
-  ];
+  const rawSvcs = est.services || est.selectedServices || est.deckDetails?.services || snap.services || ['Deep Cleaning', 'Sealing'];
+  const svcsArr = Array.isArray(rawSvcs) ? rawSvcs : [rawSvcs];
+  const servicesLabel =
+    svcsArr
+      .map((s) => (typeof s === 'object' && s ? (s.serviceName || s.name || s.label || s.serviceKey || '') : String(s || '')))
+      .filter(Boolean)
+      .join('; ') || 'Standard Restoration';
 
+  const rawConds = est.conditions || est.visibleConditions || est.deckDetails?.visibleConditions || ['Standard Weathered'];
+  const condsArr = Array.isArray(rawConds) ? rawConds : [rawConds];
+  const conditionsLabel =
+    condsArr
+      .map((c) => (typeof c === 'object' && c ? (c.label || c.name || '') : String(c || '')))
+      .filter(Boolean)
+      .join('; ') || 'Standard Weathered';
+
+  const createdStr = est.createdAt ? new Date(est.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+
+  return {
+    refNum,
+    row: [
+      refNum,
+      createdStr,
+      projectName,
+      customerName,
+      customerEmail,
+      customerPhone,
+      locationStr,
+      est.shape || est.deckShape || 'Rectangle',
+      `${length} ft x ${width} ft`,
+      floorArea,
+      snap.A || floorArea,
+      est.woodSpecies || 'Pressure Treated Pine',
+      est.height || est.accessType || 'Ground Level (0-4 ft)',
+      est.existingCoating || 'None / Bare',
+      servicesLabel,
+      conditionsLabel,
+      Number(calculatedTotal).toFixed(2),
+      Number(minFloor).toFixed(2),
+      minApplied ? 'Yes' : 'No',
+      Number(totalAmount).toFixed(2),
+      (est.estimateStatus || est.status || 'SUBMITTED').toUpperCase(),
+    ],
+  };
+}
+
+function triggerCsvDownload(rows, filename) {
   const csvContent =
     '\uFEFF' +
-    rows.map((e) => e.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+    rows.map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);
-  link.setAttribute('download', `DeckRestorationPlus-Estimate-${refNum}.csv`);
+  link.setAttribute('download', filename);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Download Official Estimate CSV / Excel Dossier (Horizontal Columns + Data Row)
+ */
+export function downloadEstimateExcel(est = {}, cust = {}) {
+  const { refNum, row } = extractEstimateExcelRow(est, cust);
+  triggerCsvDownload([ESTIMATE_EXCEL_HEADERS, row], `DeckRestorationPlus-Estimate-${refNum}.csv`);
+}
+
+/**
+ * Download Batch Estimates CSV / Excel (Horizontal Columns + Multiple Data Rows)
+ */
+export function downloadBatchEstimatesExcel(estimatesList = [], cust = {}) {
+  const rows = [ESTIMATE_EXCEL_HEADERS];
+  estimatesList.forEach((est) => {
+    const { row } = extractEstimateExcelRow(est, cust);
+    rows.push(row);
+  });
+  triggerCsvDownload(rows, `DeckRestorationPlus-Estimates-Batch-${new Date().toISOString().slice(0, 10)}.csv`);
 }
 
 /**

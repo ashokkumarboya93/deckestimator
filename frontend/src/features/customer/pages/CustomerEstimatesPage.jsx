@@ -467,12 +467,12 @@ export default function CustomerEstimatesPage() {
     const selectedEsts = estimates.filter((e) => selectedIds.includes(e._id || e.id));
     if (selectedEsts.length === 0) return;
     try {
-      const { downloadEstimateExcel } = await import('../../../utils/reportExport');
-      for (const est of selectedEsts) {
-        const full = await hydrateEstimate(est);
-        downloadEstimateExcel(full || est, user);
-      }
-      setSuccessToast(`Exported ${selectedEsts.length} Excel dossiers.`);
+      const { downloadBatchEstimatesExcel } = await import('../../../utils/reportExport');
+      const resolved = await Promise.all(
+        selectedEsts.map((est) => hydrateEstimate(est).then((full) => full || est))
+      );
+      downloadBatchEstimatesExcel(resolved, user);
+      setSuccessToast(`Exported ${selectedEsts.length} estimates to Excel.`);
     } catch (err) {
       setErrorToast(`Batch Excel export failed: ${err.message}`);
     }
